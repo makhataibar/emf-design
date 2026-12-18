@@ -1,14 +1,24 @@
 # EMF Design
 
-Turn a UI request into acceptance criteria, a design handoff, an implementation or a visual review. Includes EMF theme tokens and a fictional project directory. No external service or account connection is required.
+A free UI design plugin by [Aibar Makhat](https://github.com/makhataibar). Designers, analysts and developers can use the same EMF design tokens and patterns from the first requirements draft through visual review.
 
-In ChatGPT or Claude, open Plugins, find EMF Design and select Install once the listing is available. Start a fresh conversation and choose a skill or ask for EMF Design.
+**Try a sample task**
 
-- **emf-design** — Choose the right workflow for a project directory.
-- **analyst** — Write acceptance tests for filtering projects by status.
-- **designer** — Sketch the Edit project dialog for a narrow screen.
-- **implement** — Add the filter to my existing table using the current theme.
-- **tokens** — Which variable controls the table corner radius?
-- **screenshot** — Compare my attached table with the supplied mockup.
+> In Studio Alpha, Orchard is a draft and Meadow is complete. Write acceptance tests for a Status filter, including what happens when I clear the selection.
 
-For visual comparisons, supply redacted images. Without a mockup the skill checks the written patterns and identifies what remains unverified.
+The plugin includes a fictional project directory and a CSS token sheet. It works without a separate EMF account or server. For a visual comparison, attach redacted images you have permission to share.
+
+| Skill | What you can ask for |
+| --- | --- |
+| emf-design | Choose a workflow and carry requirements into review |
+| analyst | Write scenarios and acceptance criteria |
+| designer | Sketch a responsive layout and prepare a handoff |
+| implement | Adapt existing components and theme roles |
+| tokens | Look up exact CSS variables and values |
+| screenshot | Compare a screen with a mockup or written patterns |
+
+## Availability
+
+This repository contains the public Claude bundle. The same six skills are packaged separately for ChatGPT. This page does not indicate marketplace approval. If you already have EMF Design in ChatGPT, open Plugins, select EMF Design and choose **Try in chat**.
+
+[Support](SUPPORT.md) · [Privacy policy](PRIVACY.md) · [Terms of use](TERMS.md)
