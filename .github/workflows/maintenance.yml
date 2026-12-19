@@ -1,0 +1,115 @@
+name: EMF maintenance
+on:
+  schedule:
+    - cron: '17 5 * * *'
+    - cron: '47 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      rehearsal:
+        description: Open one harmless draft and deliberately fail for notification verification
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  daily:
+    if: github.repository == 'makhataibar/emf-design' && github.ref == 'refs/heads/main' && github.event.schedule != '47 5 * * 1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node .github/maintenance/check.mjs day
+
+  weekly:
+    if: github.repository == 'makhataibar/emf-design' && github.ref == 'refs/heads/main' && (github.event.schedule == '47 5 * * 1' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node .github/maintenance/check.mjs week
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: github.event_name == 'workflow_dispatch'
+        run: node .github/maintenance/fix.mjs preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  controls:
+    if: github.repository == 'makhataibar/emf-design' && github.ref == 'refs/heads/main' && (github.event.schedule == '47 5 * * 1' || github.event_name == 'workflow_dispatch')
+    environment: maintenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          client-id: ${{ vars.MAINTENANCE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MAINTENANCE_APP_PRIVATE_KEY }}
+          permission-administration: read
+      - run: node .github/maintenance/check.mjs controls
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+
+  drafts:
+    needs: [weekly, controls]
+    if: >-
+      github.repository == 'makhataibar/emf-design' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'schedule' && github.event.schedule == '47 5 * * 1' && vars.MAINTENANCE_DRAFTS_ENABLED == 'true') ||
+       (github.event_name == 'workflow_dispatch' && inputs.rehearsal && github.actor_id == '27006656' &&
+        github.triggering_actor == 'makhataibar'))
+    environment: maintenance
+    concurrency: maintenance-drafts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          client-id: ${{ vars.MAINTENANCE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MAINTENANCE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - run: node .github/maintenance/fix.mjs "$MODE"
+        env:
+          MODE: ${{ inputs.rehearsal && 'rehearse' || 'draft' }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+      - if: inputs.rehearsal
+        run: |
+          echo 'Intentional notification test. Confirm receipt in GitHub.'
+          exit 1
