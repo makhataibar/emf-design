@@ -38,7 +38,7 @@ Pull requests and pushes to `main` build both packages with Node 24, run
 the Worker and package tests, validate both Claude manifests, and install
 the six skills in a temporary profile. Run `npm test` and
 `bash scripts/check-claude.sh` locally after installing the Worker dependencies.
-The hosted runner uses Claude Code 2.1.114. The release tests use a local Git
+The hosted runner uses the Claude Code version locked in `tools/claude`. The release tests use a local Git
 repository and a simulated GitHub CLI. They do not publish anything.
 
 ### Prepare one platform
@@ -99,3 +99,31 @@ again. From the download directory run `shasum -a 256 -c SHA256SUMS`.
 
 The workflow does not deploy the Worker, submit packages to directories
 or monitor reviews.
+
+## Dependency updates
+
+Dependabot checks the Worker, Claude validation CLI and GitHub Actions
+monthly. Security alerts and fix PRs run separately. Keep action references
+pinned to full commits. The owner reviews workflow and policy changes.
+The owner's existing approval exception still requires a PR and passing tests.
+
+The review workflow reads the tested PR through GitHub's API. It runs only
+trusted policy code from the default branch. It accepts signed Dependabot
+commits for stable npm patch increases in one package tree at a time.
+Minor and major changes, changes to the installed package list, unfamiliar
+lockfile changes and unrelated files require manual review. This also applies
+to security fixes. Inspect the review log if a patch needs manual attention.
+
+The private app needs pull request and contents write access only on this
+repository. Keep its client ID in the environment variable
+`DEPENDENCY_APP_CLIENT_ID` and its key in the environment secret
+`DEPENDENCY_APP_PRIVATE_KEY` under `dependency-approval`, restricted to
+the main branch. Keep workflow approval with GITHUB_TOKEN disabled.
+Set the repository variable `DEPENDENCY_APPROVAL_ENABLED` to `true` only
+after verifying the environment, review rules and tests. To pause approvals,
+set it to `false` and cancel any pending approval jobs. Revoke a compromised
+key in the app settings. No update job should create a release tag.
+
+Run `node --test scripts/dependencies.test.mjs` to simulate approval and
+merge without credentials. For the first real patch, verify the tested SHA,
+app review and merge in GitHub and check the subsequent main run.

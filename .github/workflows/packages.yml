@@ -35,8 +35,8 @@ jobs:
           npm test
       - name: Validate manifests and install Claude in isolation
         run: |
-          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund @anthropic-ai/claude-code@2.1.114
-          export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
+          npm ci --prefix tools/claude --no-audit --no-fund
+          export PATH="$GITHUB_WORKSPACE/tools/claude/node_modules/.bin:$PATH"
           bash scripts/check-claude.sh
       - name: Stage the tested ZIP and checksum
         id: stage
