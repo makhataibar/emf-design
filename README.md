@@ -27,6 +27,10 @@ The public MCP service at `https://emf-design-mcp.makhataibar.workers.dev/mcp` p
 
 Try asking “Does a 12px table radius match the EMF table token?” Send only individual, non-sensitive CSS values. The Claude bundle and private 1.0 edition remain skills-only.
 
+## Contributors
+
+- [@Nauryzbay01](https://github.com/Nauryzbay01)
+
 ## Availability
 
 This repository contains the public Claude bundle. The same six skills are packaged separately for ChatGPT. This page does not indicate marketplace approval. If you already have EMF Design in ChatGPT, open Plugins, select EMF Design and choose **Try in chat**.
