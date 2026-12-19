@@ -20,23 +20,7 @@ test('dry-run both release jobs and fail closed on conflicts', t=>{
   git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','--allow-empty','-qm','test');
   env.GITHUB_SHA=git('rev-parse','HEAD');
   git('update-ref','refs/remotes/origin/main',env.GITHUB_SHA);
-  writeFileSync(join(cwd,'gh'),`#!/usr/bin/env bash
-set -eu
-case "$1 $2" in
-  "api --paginate") echo "\${EXISTING:-}" ;;
-  "release create")
-    test "$3" = "$GITHUB_REF_NAME"
-    test "$4" = --verify-tag
-    mkdir published
-    cp "\${@: -2}" published/
-    ;;
-  "release download")
-    cp published/* "$5/"
-    if [[ -n "\${CORRUPT:-}" ]]; then echo altered >> "$5/SHA256SUMS"; fi
-    ;;
-  *) exit 99 ;;
-esac
-`,{mode:0o755});
+  writeFileSync(join(cwd,'gh'),readFileSync('scripts/mock-gh.sh'),{mode:0o755});
   const publish=(extra={})=>spawnSync('bash',['scripts/publish.sh','payload'],
     {cwd,env:{...env,...extra},encoding:'utf8'});
   for(const [platform,config] of [['claude','.claude-plugin/plugin.json'],['chatgpt','distribution/submission/version.json']]) {
@@ -48,11 +32,23 @@ esac
     env.EXPECTED_DIGEST=output.trim().slice(7);
     assert.match(publish({EXISTING:tag}).stderr,/already exists/);
     assert.ok(!existsSync(join(cwd,'published')));
+    for (const fault of ['interrupted','zip','checksum','replaced']) {
+      const result=publish({FAULT:fault});
+      assert.notEqual(result.status,0,fault);
+      assert.ok(existsSync(join(cwd,'draft')),fault);
+      assert.ok(!existsSync(join(cwd,'published')),fault);
+      assert.match(publish().stderr,/already exists/);
+      rmSync(join(cwd,'draft'),{recursive:true});
+      rmSync(join(cwd,'downloaded'),{force:true});
+    }
     const ok=publish();
     assert.equal(ok.status,0,ok.stderr);
+    assert.ok(existsSync(join(cwd,'published')));
     rmSync(join(cwd,'published'),{recursive:true});
-    assert.notEqual(publish({CORRUPT:'true'}).status,0);
+    rmSync(join(cwd,'downloaded'));
+    assert.notEqual(publish({FAULT:'public'}).status,0);
     rmSync(join(cwd,'published'),{recursive:true});
+    rmSync(join(cwd,'downloaded'));
     git('tag','-d',tag);
     assert.match(publish().stderr,/moved or disappeared/);
     assert.ok(!existsSync(join(cwd,'published')));

@@ -1,6 +1,6 @@
 # Building EMF Design
 
-Use Node 24, npm, zip and unzip. Run these commands from the repository root.
+Use Node 24, npm, Bash, jq, zip and unzip. Run these commands from the repository root.
 
 ```sh
 npm ci --prefix worker
@@ -49,6 +49,18 @@ repository and a simulated GitHub CLI. They do not publish anything.
 - ChatGPT — Set the package version in `distribution/submission/version.json`.
   Review the listing and reviewer demo. The Worker version is independent.
 
+### Release permissions
+
+Changes to main require a pull request, the GitHub Actions test job and
+approval from another reviewer. New commits invalidate stale approvals.
+
+While the tag freeze is active, nobody may create a stable tag. Do not
+publish manually, including from existing or unrelated tags. After review,
+merge and successful tests on main, the owner can lift the creation freeze
+for the owner alone. Keep the separate update and deletion rules active.
+Verify the effective rules before tagging. Contributor write access still
+allows manual release management.
+
 ### Publish a tested commit
 
 After the change lands on main and checks pass, choose **one** example tag
@@ -63,11 +75,25 @@ git push origin "refs/tags/$tag"
 ```
 
 The workflow retests the tagged commit and checks its ancestry and version.
-Only the release job can publish. It uploads the selected ZIP and SHA256SUMS,
-then downloads and verifies both files. Check the Actions run and release
-assets. From the download directory run `shasum -a 256 -c SHA256SUMS`.
+Only the publish job receives write access. It creates a draft and checks
+the uploaded ZIP and SHA256SUMS against the tested artifact. It rechecks the
+draft asset IDs, publishes, confirms immutability and verifies both downloads
+again. From the download directory run `shasum -a 256 -c SHA256SUMS`.
 
-Never force, move or reuse tags. If a run fails, inspect the tag and any
-draft or published release before retrying. For a code fix use a new version.
-The workflow does not overwrite releases, deploy the Worker, submit packages
-to directories or monitor reviews.
+### Recover from a failed release
+
+1. Check the Actions log, remote tag commit and GitHub Releases, including
+   drafts. If the publish request timed out, confirm its outcome before retrying.
+2. If an upload stopped or verification failed, leave the draft unpublished.
+   Record the run URL, asset IDs and expected digest. Investigate mismatches.
+   The workflow refuses to overwrite drafts or published releases.
+3. For a transient failure, the owner can discard the confirmed failed draft
+   only, keeping the original tag. Rerun the failed job on the original run
+   if the tag and tested artifact are intact. Never move or recreate the tag.
+4. If the release is already public, verify the downloads independently.
+   Report any mismatch and publish corrections under a new version through
+   the normal review process. Use a new version for code changes or expired
+   artifacts. Immutable releases protect future assets, not older downloads.
+
+The workflow does not deploy the Worker, submit packages to directories
+or monitor reviews.
