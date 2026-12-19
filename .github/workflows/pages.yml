@@ -1,0 +1,89 @@
+name: EMF website
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+      - 'skills/**'
+      - 'INSTALL.md'
+      - 'icon.svg'
+      - 'emf-design-1.1.mp4'
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node site/build.mjs && node --test site/test.mjs
+      - name: Check mobile layouts and keyboard navigation
+        run: |
+          python3 -m http.server 8314 --bind 127.0.0.1 --directory dist &
+          server=$!
+          chromedriver --port=9515 &
+          driver=$!
+          trap 'kill "$server" "$driver"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:9515/status
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8314/emf-design/
+          node site/browser.mjs
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name == 'push'
+        with:
+          path: dist/emf-design
+
+  publish:
+    needs: website
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify published pages
+        run: |
+          base=https://makhataibar.github.io/emf-design
+          check() {
+            curl -fsSL --retry 4 --retry-all-errors "$base/$1" -o "$RUNNER_TEMP/resource"
+            grep -Fq -- "$2" "$RUNNER_TEMP/resource"
+          }
+          check '' 'language.js'
+          check style.css '.hero'
+          check variables.css '--emf-radius-table'
+          check language.js 'navigator.languages'
+          check icon.svg '<svg'
+          check emf-design-1.1.mp4 'ftyp'
+          for lang in en ru kk; do
+            check "$lang.vtt" 'WEBVTT'
+            for path in '' start/ claude/ chatgpt/ docs/ examples/; do
+              check "$lang/$path" "<html lang=\"$lang\">"
+              case "$path" in
+                '') marker="/$lang/start/" ;;
+                start/) marker="/$lang/claude/" ;;
+                claude/) marker='/plugin install' ;;
+                chatgpt/) marker="$lang.vtt" ;;
+                docs/) marker='id="tokens"' ;;
+                examples/) marker='Meadow' ;;
+              esac
+              grep -Fq "$marker" "$RUNNER_TEMP/resource"
+            done
+          done
