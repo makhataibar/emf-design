@@ -2,6 +2,6 @@
   "name": "emf-claude-validation",
   "private": true,
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.114"
+    "@anthropic-ai/claude-code": "2.1.348"
   }
 }
