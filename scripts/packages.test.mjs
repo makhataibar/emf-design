@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync, lstatSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const claude = 'dist/claude/emf-design.zip';
@@ -30,4 +30,19 @@ test('both releases contain exactly the same six public skills', () => {
 test('reviewer video matches the approved recording', () => {
   assert.equal(createHash('sha256').update(readFileSync('emf-design-1.1.mp4')).digest('hex'),
     'f6c7bad11ccaf5731024390b17fa3ed8feee7a0baccc8e3333986086308d0c65');
+});
+
+test('Claude Directory folder and ZIP exactly match the public sources', () => {
+  const files = list(claude).sort();
+  const folder = readdirSync('claude', {recursive:true}).filter(path => {
+    const stat = lstatSync('claude/'+path);
+    assert.ok(stat.isFile() || stat.isDirectory(), 'Unexpected file type: '+path);
+    return stat.isFile();
+  });
+  assert.deepEqual(folder.sort(),files);
+  for (const file of files) {
+    const source = readFileSync(file);
+    assert.deepEqual(read(claude,file),source,'ZIP differs: '+file);
+    assert.deepEqual(readFileSync('claude/'+file),source,'Run npm run sync:claude for '+file);
+  }
 });

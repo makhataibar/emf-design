@@ -7,7 +7,13 @@ npm ci --prefix worker
 npm test
 ```
 
-The Claude plugin lives at the repository root. Its portable bundle is
+Submit the `claude/` folder to the Claude Directory. Edit the source files at
+the repository root, then run `npm run sync:claude` and commit the generated
+folder alongside the source changes. The sync copies only the approved files.
+Review unexpected files manually. Tests check the folder against the source
+and ZIP without overwriting it. Run `claude plugin validate ./claude` before release.
+
+The portable Claude bundle is
 `dist/claude/emf-design.zip`. The ChatGPT submission is
 `dist/submission/emf-design-1.1.0.zip`. The Worker build is
 `worker/dist/index.js`. Tests do not deploy or submit anything.
