@@ -1,6 +1,7 @@
 {
   "name": "emf-design",
   "owner": { "name": "Aibar Makhat" },
+  "metadata": { "description": "Stable releases of EMF Design for Claude Code, with six skills for UI design, implementation and review." },
   "plugins": [
     {
       "name": "emf-design",
