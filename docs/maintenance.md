@@ -31,3 +31,5 @@ Missing permissions or malformed results require investigation. The controls che
 6. Set MAINTENANCE_DRAFTS_ENABLED to true only after verification. Unset it to stop scheduled writes. Disable the workflow and revoke the app installation if credentials are compromised.
 
 Drafts require successful weekly and controls jobs. Repairs cover known local document names, stable Claude installation references and listing metadata. The patch policy rejects minor or major updates, changed package paths and unverified sources. An existing overlapping PR suppresses the draft. Advisory updates stay with Dependabot. Unknown repairs require human review. Maintenance never approves, merges, publishes or changes protections.
+
+GitHub hides bypass actors from the read-only App. It verifies public rules and compares each ruleset ID and update time against the owner-verified baseline. Any edit blocks drafts until the owner inspects all exemptions and updates the baseline through review. Owner checks also validate the actor list directly when available.

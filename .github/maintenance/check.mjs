@@ -211,6 +211,18 @@ function releases() {
     return verifyRelease(release, load('.zip'), load('SHA256SUMS'));
   });
 }
+// Verified with owner access on 2026-12-19. Read-only App tokens do not
+// receive bypass_actors. Any ruleset edit needs a fresh owner verification.
+const reviewed = new Map([
+  [29974838, '2026-12-19T09:24:18.615Z'],
+  [29976111, '2026-12-19T09:40:49.541Z'],
+  [29974840, '2026-12-19T09:26:15.611Z'],
+  [29974841, '2026-12-19T09:08:30.810Z'],
+]);
+export function verifiedRevision(rule) {
+  return reviewed.has(rule.id) &&
+    Date.parse(rule.updated_at) === Date.parse(reviewed.get(rule.id));
+}
 export function protections(sets, immutable) {
   if (immutable !== true || sets.length !== 4) return false;
   const [base, review, create, lock] = sets;
@@ -226,7 +238,8 @@ export function protections(sets, immutable) {
       !refs.every((r) => rule.conditions.ref_name.include.includes(r))
     )
       return false;
-    // GitHub omits bypass actors for callers without sufficient read access.
+    if (!verifiedRevision(rule)) return false;
+    if (!Object.hasOwn(rule, 'bypass_actors')) continue;
     assert.ok(Array.isArray(rule.bypass_actors));
     const mode =
       rule === review ? 'pull_request' : rule === create ? 'always' : null;
