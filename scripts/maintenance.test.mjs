@@ -164,3 +164,12 @@ test('notification test needs one scheduled run number and cannot fire on a retr
   ]) assert.ok(job.includes(guard), guard);
   assert.doesNotMatch(job, /secrets|uses:|environment:|needs:/);
 });
+
+test('hidden exemptions require the exact owner-verified ruleset revision', async () => {
+  const { verifiedRevision } = await import('../.github/maintenance/check.mjs');
+  const rule = { id: 29976111, updated_at: '2026-12-19T09:40:49.541Z' };
+  assert.ok(verifiedRevision(rule));
+  assert.ok(!verifiedRevision({ ...rule, id: 123 }));
+  assert.ok(!verifiedRevision({ ...rule, updated_at: '2026-12-19T09:40:49.542Z' }));
+  assert.ok(!verifiedRevision({ id: rule.id }));
+});
