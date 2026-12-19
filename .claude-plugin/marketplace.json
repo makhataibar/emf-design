@@ -1,0 +1,12 @@
+{
+  "name": "emf-design",
+  "owner": { "name": "Aibar Makhat" },
+  "plugins": [
+    {
+      "name": "emf-design",
+      "source": "./claude",
+      "version": "1.0.0",
+      "description": "Design and review tables, forms and dialogs using six EMF skills and bundled design tokens."
+    }
+  ]
+}

@@ -31,3 +31,12 @@ submitting a new version. Keep the ownership challenge in Worker settings.
 
 The MIT notices preserve attribution for material from the EMF Design
 contributors. The root license covers use of the packaged plugin.
+
+## Claude Code releases
+
+See [installation instructions](INSTALL.md). Keep the marketplace version,
+the plugin version and the install tag in sync. Validate both manifests with
+`claude plugin validate .claude-plugin/marketplace.json` and
+`claude plugin validate ./claude`. After a clean build and isolated install
+test, tag the tested commit as `claude-v<version>` and attach the Claude ZIP
+and its SHA-256 checksum to the matching release. Never move an existing tag.

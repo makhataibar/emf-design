@@ -46,3 +46,16 @@ test('Claude Directory folder and ZIP exactly match the public sources', () => {
     assert.deepEqual(readFileSync('claude/'+file),source,'Run npm run sync:claude for '+file);
   }
 });
+
+test('stable marketplace installs only the dedicated Claude package', () => {
+  const catalog = JSON.parse(readFileSync('.claude-plugin/marketplace.json'));
+  const plugin = JSON.parse(readFileSync('claude/.claude-plugin/plugin.json'));
+  assert.equal(catalog.name, 'emf-design');
+  assert.equal(catalog.plugins.length, 1);
+  assert.equal(catalog.plugins[0].source, './claude');
+  assert.equal(catalog.plugins[0].name, plugin.name);
+  assert.equal(catalog.plugins[0].version, plugin.version);
+  const guide = readFileSync('INSTALL.md','utf8');
+  assert.ok(guide.includes('/plugin marketplace add makhataibar/emf-design#claude-v'+plugin.version));
+  assert.ok(guide.includes('/plugin install '+plugin.name+'@'+catalog.name));
+});
