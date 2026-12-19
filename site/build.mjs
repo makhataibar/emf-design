@@ -144,6 +144,16 @@ for (const [i, [lang]] of entries.entries()) {
     "examples",
     t.work,
     `<p>${t.studio}</p><h2>01 / ${t.filter}</h2>${sample(copy.case1, copy.result1)}
+  <ol>${[
+    ["designer", t.layout],
+    ["implement", t.code],
+    ["screenshot", t.verify],
+  ]
+    .map(
+      ([id, text]) =>
+        `<li><a href="${url}docs/#${id}">${id}</a> — ${text}</li>`,
+    )
+    .join("")}</ol>
   <h2>02 / ${t.edit}</h2>${sample(copy.case2, copy.result2)}<a href="${url}docs/#flow">${t.flow} →</a>`,
   );
 }

@@ -1,5 +1,11 @@
 // English | Russian | Kazakh. Each row has the same meaning across locales.
 export const copy = {
+  layout:
+    "Place Status above the table. Show Draft and Complete checkboxes. Keep the status text visible alongside its color.|Поместите фильтр над таблицей. Добавьте флажки «Черновик» и «Завершён». Дополните цвет текстом статуса.|Сүзгіні кесте үстіне қойыңыз. «Нобай» және «Аяқталған» құсбелгілерін қосыңыз. Күйді түспен де, мәтінмен де белгілеңіз.",
+  code: "Filter the full project list before paginating. An empty selection returns every row. Reset the page index whenever the selection changes.|Фильтруйте весь список до разбивки на страницы. Если ничего не выбрано, верните все строки. При изменении выбора переходите на первую страницу.|Беттерге бөлмес бұрын бүкіл тізімді сүзіңіз. Ештеңе таңдалмаса, барлық жолды көрсетіңіз. Таңдау өзгергенде бірінші бетке өтіңіз.",
+  verify:
+    "Compare the two-row, Meadow-only and cleared views. Then use Tab and Space to check focus and selection on a keyboard.|Сравните три вида таблицы — обе строки, только Meadow и результат сброса. Проверьте фокус и выбор клавишами Tab и пробел.|Екі жолды, тек Meadow бар және сүзгі тазаланған көріністерді салыстырыңыз. Фокус пен таңдауды Tab және бос орын пернесімен тексеріңіз.",
+
   docs: "Documentation|Документация|Құжаттама",
   examples: "Examples|Примеры|Мысалдар",
   start: "Get started|Начать|Бастау",

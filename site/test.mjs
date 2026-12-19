@@ -91,3 +91,11 @@ test("switching language follows the currently selected skill", () => {
   handlers.hashchange?.();
   assert.equal(link.hash, "#tokens");
 });
+
+test("the filter walkthrough links design, implementation and review", () => {
+  for (const lang of langs)
+    for (const skill of ["designer", "implement", "screenshot"])
+      assert.ok(
+        read(lang + "/examples/index.html").includes("/docs/#" + skill),
+      );
+});
