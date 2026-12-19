@@ -145,3 +145,22 @@ test('workflow has no PR trigger and scopes write permissions to gated drafts', 
   for (const line of workflow.split('\n').filter((l) => l.includes('uses:')))
     assert.match(line, /@[0-9a-f]{40} /);
 });
+
+test('notification test needs one scheduled run number and cannot fire on a retry', () => {
+  const workflow = readFileSync('.github/workflows/maintenance.yml', 'utf8');
+  const job = workflow.split('  notification-test:\n')[1]?.split('\n  weekly:')[0];
+  assert.ok(job);
+  for (const guard of [
+    "github.repository == 'makhataibar/emf-design'",
+    "github.ref == 'refs/heads/main'",
+    "github.event_name == 'schedule'",
+    "github.event.schedule == '51 11 * * *'",
+    "github.run_attempt == '1'",
+    "vars.MAINTENANCE_TEST_RUN_NUMBER != ''",
+    'github.run_number == vars.MAINTENANCE_TEST_RUN_NUMBER',
+    "vars.MAINTENANCE_DRAFTS_ENABLED != 'true'",
+    'permissions: {}',
+    'exit 1',
+  ]) assert.ok(job.includes(guard), guard);
+  assert.doesNotMatch(job, /secrets|uses:|environment:|needs:/);
+});

@@ -1,7 +1,7 @@
 name: EMF maintenance
 on:
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '51 11 * * *'
     - cron: '47 5 * * 1'
   workflow_dispatch:
     inputs:
@@ -28,6 +28,23 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node .github/maintenance/check.mjs day
+
+  notification-test:
+    name: Intentional scheduled notification test
+    if: >-
+      github.repository == 'makhataibar/emf-design' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'schedule' && github.event.schedule == '51 11 * * *' &&
+      github.run_attempt == '1' && vars.MAINTENANCE_DRAFTS_ENABLED != 'true' &&
+      vars.MAINTENANCE_TEST_RUN_NUMBER != '' &&
+      github.run_number == vars.MAINTENANCE_TEST_RUN_NUMBER
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Trigger a single notification without affecting health checks
+        run: |
+          echo 'Intentional scheduled notification test. Verify this run in the owner GitHub inbox.'
+          exit 1
 
   weekly:
     if: github.repository == 'makhataibar/emf-design' && github.ref == 'refs/heads/main' && (github.event.schedule == '47 5 * * 1' || github.event_name == 'workflow_dispatch')
