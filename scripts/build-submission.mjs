@@ -59,7 +59,8 @@ const manifest = {
 delete manifest.author;
 assert.equal(manifest.name,'emf-design');
 {
-  manifest.version = '1.1.0';
+  manifest.version = JSON.parse(readFileSync(join(source,'version.json'))).version;
+  assert.match(manifest.version, /^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$/);
   manifest.description = ui.longDescription;
 }
 manifest.extensions = {'com.openai':listing};
@@ -105,7 +106,7 @@ try {
   run('unzip',['-tq',zip]);
   assert.deepEqual(names(zip), Object.keys(entries).sort());
   for (const [path,data] of Object.entries(entries)) assert.deepEqual(read(zip,path),data);
-  const filename = 'emf-design-1.1.0.zip';
+  const filename = 'emf-design-'+manifest.version+'.zip';
   renameSync(zip,join(out,filename));
 
   console.log('Submission verified: 6 skills, 18 unchanged skill files, 6 review prompts, 2 PNGs, 4 listing URLs.');

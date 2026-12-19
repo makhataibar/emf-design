@@ -1,0 +1,83 @@
+name: EMF packages
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['claude-v**', 'chatgpt-v**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.stage.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Reject changed or deleted release tags
+        if: github.ref_type == 'tag' && (!github.event.created || github.event.deleted || github.event.forced)
+        run: exit 1
+      - name: Build and test both packages
+        run: |
+          command -v zip
+          command -v unzip
+          npm ci --prefix worker
+          npm test
+      - name: Validate manifests and install Claude in isolation
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund @anthropic-ai/claude-code@2.1.114
+          export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
+          bash scripts/check-claude.sh
+      - name: Stage the tested ZIP and checksum
+        id: stage
+        if: github.ref_type == 'tag'
+        run: node scripts/release.mjs stage "$GITHUB_REF_NAME" "$RUNNER_TEMP/package" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: upload
+        if: github.ref_type == 'tag'
+        with:
+          name: tested-package-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && needs.test.outputs.digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.test.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/package
+      - name: Publish once and verify downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXPECTED_DIGEST: ${{ needs.test.outputs.digest }}
+        run: bash scripts/publish.sh "$RUNNER_TEMP/package"

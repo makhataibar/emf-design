@@ -5,7 +5,8 @@ import {readFileSync, readdirSync, lstatSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const claude = 'dist/claude/emf-design.zip';
-const chat = 'dist/submission/emf-design-1.1.0.zip';
+const chatVersion = JSON.parse(readFileSync('distribution/submission/version.json')).version;
+const chat = 'dist/submission/emf-design-'+chatVersion+'.zip';
 const read = (zip, file) => execFileSync('unzip', ['-p',zip,file]);
 const list = zip => execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
 test('both releases contain exactly the same six public skills', () => {
@@ -24,7 +25,13 @@ test('both releases contain exactly the same six public skills', () => {
   assert.equal(read(claude,'LICENSE').toString().trim(),readFileSync('TERMS.md','utf8').split('[Support]')[0].trim());
   assert.ok(!list(claude).includes('mcp.json'));
   assert.equal(JSON.parse(read(chat,'plugin.json')).$schema,'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
-  assert.equal(JSON.parse(read(chat,'plugin.json')).version,'1.1.0');
+  const manifest = JSON.parse(read(chat,'plugin.json'));
+  assert.equal(manifest.version,chatVersion);
+  const listing = manifest.extensions['com.openai'];
+  assert.equal(listing.interface.displayName,'EMF Design');
+  assert.equal(listing.review.test_cases.positive.length,5);
+  assert.equal(listing.review.test_cases.negative.length,3);
+  assert.deepEqual(read(chat,'mcp.json'),readFileSync('distribution/mcp/mcp.json'));
   assert.equal(Object.keys(JSON.parse(read(chat,'mcp.json')).mcpServers).length,1);
 });
 test('reviewer video matches the approved recording', () => {

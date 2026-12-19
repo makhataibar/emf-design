@@ -6,6 +6,6 @@
     "sync:claude": "node scripts/build-claude.mjs --sync",
     "build:claude": "node scripts/build-claude.mjs",
     "build:mcp": "npm test --prefix worker && node scripts/build-submission.mjs",
-    "test": "npm run build:claude && npm run build:mcp && node --test scripts/packages.test.mjs"
+    "test": "npm run build:claude && npm run build:mcp && node --test scripts/*.test.mjs"
   }
 }
