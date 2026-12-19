@@ -2,3 +2,4 @@
 /.github/CODEOWNERS @makhataibar
 /.github/dependency/ @makhataibar
 /.github/dependabot.yml @makhataibar
+/.github/maintenance/ @makhataibar
