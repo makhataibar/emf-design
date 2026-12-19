@@ -68,7 +68,29 @@ try {
     );
     await key("\uE007");
     assert.equal(await driver("/url"), home + "start/");
-    console.log(lang, "mobile and keyboard passed");
+    // Exercise search in another language, including keyboard selection.
+    await driver("/timeouts", { implicit: 5000 });
+    await driver("/element", {
+      using: "css selector",
+      value: "label:not([hidden]) > input[type=search]",
+    });
+    const button = await driver("/element", {
+      using: "css selector",
+      value: ".toggle",
+    });
+    await driver("/element/" + Object.values(button)[0] + "/click", {});
+    assert.ok(
+      await evaluate('document.activeElement.matches("input[type=search]")'),
+    );
+    for (const ch of "table radius") await key(ch);
+    assert.equal(
+      await evaluate('document.querySelector("#results a").href'),
+      home + "docs/#tokens",
+    );
+    await key("\uE015"); // ArrowDown
+    await key("\uE007");
+    assert.equal(await driver("/url"), home + "docs/#tokens");
+    console.log(lang, "mobile, keyboard and search passed");
   }
 } finally {
   await call("/" + sessionId, undefined, "DELETE");

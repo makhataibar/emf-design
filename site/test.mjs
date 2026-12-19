@@ -99,3 +99,85 @@ test("the filter walkthrough links design, implementation and review", () => {
         read(lang + "/examples/index.html").includes("/docs/#" + skill),
       );
 });
+
+test("all language versions share routes with self canonicals and translated metadata", () => {
+  const titles = new Set(),
+    descriptions = new Set();
+  for (const lang of langs)
+    for (const route of [
+      "",
+      "docs/",
+      "start/",
+      "examples/",
+      "claude/",
+      "chatgpt/",
+    ]) {
+      const html = read(lang + "/" + route + "index.html");
+      const origin = "https://makhataibar.github.io/emf-design/";
+      assert.ok(
+        html.includes(
+          `<link rel="canonical" href="${origin}${lang}/${route}">`,
+        ),
+      );
+      for (const l of langs)
+        assert.ok(
+          html.includes(
+            `<link rel="alternate" hreflang="${l}" href="${origin}${l}/${route}">`,
+          ),
+        );
+      titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
+      descriptions.add(
+        html.match(/<meta name="description" content="([^"]+)"/)[1],
+      );
+      assert.equal(html.includes('type="search"'), !!route);
+      if (!route) assert.equal(html.match(/<table>/g).length, 3);
+    }
+  assert.equal(titles.size, 18);
+  assert.equal(descriptions.size, 18);
+});
+test("cross-language search returns each section once with local text and valid targets", async () => {
+  const { search } = await import("../dist/emf-design/search.mjs");
+  for (const l of langs) {
+    for (const term of [
+      "table radius",
+      "радиус углов",
+      "бұрышының радиусы",
+      "--emf-radius-table",
+    ]) {
+      const results = search(term, l);
+      assert.equal(results[0].href, "docs/#tokens");
+      assert.equal(new Set(results.map((r) => r.href)).size, results.length);
+      assert.equal(
+        results[0].title,
+        { en: "Design tokens", ru: "Дизайн-токены", kk: "Дизайн токендері" }[l],
+      );
+    }
+    for (const [term, target] of [
+      ["Orchard East", "examples/#edit"],
+      ["/plugin marketplace add", "claude/"],
+      ["checkboxes", "examples/#filter"],
+      ["border-radius: var", "docs/#tokens"],
+    ]) {
+      assert.ok(
+        search(term, l).some((r) => r.href === target),
+        term,
+      );
+    }
+    assert.deepEqual(search("___no-match", l), []);
+  }
+});
+
+test("each indexed destination exists and has content in every language", async () => {
+  const { default: index } = await import("../dist/emf-design/index.mjs");
+  for (const [href, translations] of Object.entries(index)) {
+    const [route, anchor] = href.split("#");
+    for (const lang of langs) {
+      const html = read(lang + "/" + route + "index.html");
+      if (anchor) assert.ok(html.includes('id="' + anchor + '"'), href);
+      assert.ok(
+        translations[lang].title && translations[lang].text,
+        lang + href,
+      );
+    }
+  }
+});
