@@ -11,8 +11,6 @@ export const copy = {
   start: "Get started|Начать|Бастау",
   title: "One design system.|Одна дизайн-система.|Бір дизайн жүйесі.",
   line: "From brief to code.|От задачи до кода.|Тапсырмадан кодқа дейін.",
-  intro:
-    "Use EMF Design in Claude Code or preview it in ChatGPT. Write requirements, design screens and check code against the same UI rules.|Работайте с EMF Design в Claude Code или посмотрите демо в ChatGPT. Пишите требования, проектируйте экраны и проверяйте код по единым правилам.|EMF Design жүйесін Claude Code ішінде қолданыңыз немесе ChatGPT демосын көріңіз. Бірыңғай ережелермен талап жазыңыз, экран жобалаңыз және кодты тексеріңіз.",
   demo: "Watch demo|Смотреть демо|Демоны көру",
   roles: "Start with your role|Выберите свою роль|Рөліңізді таңдаңыз",
   role: "By role|По роли|Рөл бойынша",
@@ -93,3 +91,52 @@ export const skills = [
     "List visible differences. Flag keyboard behavior as requiring a separate test.|Перечислить видимые отличия. Отметить, что клавиатуру нужно проверить отдельно.|Көрінетін айырмашылықтарды тізу. Пернетақтаны бөлек тексеру керегін белгілеу.",
   ],
 ];
+
+export const words = {
+  ask: "Show only completed projects.|Покажи только завершённые проекты.|Тек аяқталған жобаларды көрсет.",
+  projects: "Projects|Проекты|Жобалар",
+  project: "Project|Проект|Жоба",
+  status: "Status|Статус|Күй",
+  complete: "Complete|Завершён|Аяқталған",
+  draft: "Draft|Черновик|Нобай",
+  view: "View|Открыть|Ашу",
+  actions: "Action|Действие|Әрекет",
+  before: "Before|До|Бұрын",
+  after: "After|После|Кейін",
+  clear: "Clear|Сбросить|Тазалау",
+  statusTitle: "Status filter|Фильтр по статусу|Күй сүзгісі",
+  statusText:
+    "Only Meadow matches. Orchard stays hidden while it’s a draft.|Виден только Meadow. Orchard скрыт, пока он в черновиках.|Тек Meadow көрінеді. Orchard нобай күйінде болғанда көрсетілмейді.",
+  clearText:
+    "Remove the filter to see both projects again.|Снимите фильтр, чтобы снова увидеть оба проекта.|Екі жобаны да көру үшін сүзгіні тазалаңыз.",
+  intro:
+    "Use the same design rules to write requirements, design screens and check code in Claude Code or the ChatGPT preview.|Пишите требования, проектируйте экраны и проверяйте код по единым правилам в Claude Code или демоверсии для ChatGPT.|Claude Code немесе ChatGPT демосында бірыңғай ережелермен талап жазыңыз, экран жобалаңыз және кодты тексеріңіз.",
+  tokens: "Design tokens|Дизайн-токены|Дизайн токендері",
+  desc: "Design tokens give names to shared values for color, spacing, typography and corner radius. Ask for a token before styling a component.|Токены задают общие значения цветов, отступов, типографики и радиусов скругления. Запросите токен перед настройкой компонента.|Токендер түске, аралыққа, қаріпке және бұрыш радиусына ортақ атау береді. Компонентті безендірмес бұрын токенді сұраңыз.",
+  prompt: "Prompt|Запрос|Сұрау",
+  output: "Output|Результат|Нәтиже",
+  copy: "Copy|Копировать|Көшіру",
+  done: "Copied|Скопировано|Көшірілді",
+  search: "Search guides|Поиск по сайту|Іздеу",
+  empty:
+    "No results. Try “tokens”.|Нет результатов. Попробуйте «tokens».|Ештеңе табылмады. «tokens» деп іздеп көріңіз.",
+  home: "Home|Главная|Басты бет",
+  menu: "Menu|Меню|Мәзір",
+  browse: "Browse guides|Все разделы|Бөлімдер",
+  usage: "Apply the token|Применение токена|Токенді қолдану",
+  use: "Reference the variable in your table styles so the corner follows the theme.|Укажите переменную в стилях таблицы, чтобы скругление зависело от темы.|Бұрыш радиусы тақырыпқа сай өзгеруі үшін кесте стилінде айнымалыны қолданыңыз.",
+  claude:
+    "Install in Claude Code|Установка в Claude Code|Claude Code ішінде орнату",
+  chatgpt: "ChatGPT preview|Демоверсия в ChatGPT|ChatGPT демосы",
+  startDesc:
+    "Choose Claude Code for installation or watch the ChatGPT demo and explore examples.|Установите плагин в Claude Code или посмотрите демо в ChatGPT и изучите примеры.|Плагинді Claude Code ішінде орнатыңыз немесе ChatGPT демосы мен мысалдарды көріңіз.",
+  exampleDesc:
+    "Follow two Studio Alpha examples. Filter projects by status and recover from a form error.|Два примера Studio Alpha помогут отфильтровать проекты по статусу и исправить ошибку в форме.|Studio Alpha мысалдарында жобаларды күйіне қарай сүзіп, пішіндегі қатені түзетіңіз.",
+  docDesc:
+    "Explore the six EMF Design skills, from defining requirements to checking a screen. Copy prompts and CSS examples.|Изучите шесть навыков EMF Design от описания требований до проверки экрана. Скопируйте запросы и примеры CSS.|Талаптарды анықтаудан экранды тексеруге дейінгі алты EMF Design дағдысымен танысыңыз. Сұраулар мен CSS мысалдарын көшіріңіз.",
+  "emf-design": "Choose a workflow|Выбор процесса|Жұмыс барысын таңдау",
+  analyst: "Analysis|Аналитика|Талдау",
+  designer: "UI design|Дизайн интерфейса|Интерфейс дизайны",
+  implement: "Implementation|Разработка|Әзірлеу",
+  screenshot: "Visual review|Визуальная проверка|Көріністі тексеру",
+};
