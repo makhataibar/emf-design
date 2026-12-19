@@ -51,15 +51,17 @@ repository and a simulated GitHub CLI. They do not publish anything.
 
 ### Release permissions
 
-Changes to main require a pull request, the GitHub Actions test job and
-approval from another reviewer. New commits invalidate stale approvals.
+Everyone must use a pull request and pass the required GitHub Actions
+`test` job before merging into `main`. Only the owner can merge without
+independent approval, including when a contributor opened the PR. Other
+people merging a PR need one independent approval. New commits invalidate
+stale approvals.
 
-While the tag freeze is active, nobody may create a stable tag. Do not
-publish manually, including from existing or unrelated tags. After review,
-merge and successful tests on main, the owner can lift the creation freeze
-for the owner alone. Keep the separate update and deletion rules active.
-Verify the effective rules before tagging. Contributor write access still
-allows manual release management.
+Only the owner may create stable tags. During a release freeze, even the
+owner must wait until the workflow changes merge and pass tests on `main`.
+Verify the creation rule before tagging. Keep the separate rules that block
+tag updates and deletion for everyone. Write access still allows manual
+release management. Never publish manually to bypass a freeze.
 
 ### Publish a tested commit
 
