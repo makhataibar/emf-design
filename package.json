@@ -1,0 +1,10 @@
+{
+  "name": "emf-design",
+  "private": true,
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build:claude": "node scripts/build-claude.mjs",
+    "build:mcp": "npm test --prefix worker && node scripts/build-submission.mjs",
+    "test": "npm run build:claude && npm run build:mcp && node --test scripts/packages.test.mjs"
+  }
+}

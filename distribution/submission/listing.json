@@ -1,0 +1,29 @@
+{
+  "interface": {
+    "displayName": "EMF Design",
+    "shortDescription": "Design consistent interfaces",
+    "longDescription": "Design consistent enterprise interfaces with EMF Design. Generate UI requirements, prepare mockups, implement components, explore design tokens, and review screenshots using a unified design system.",
+    "category": "Productivity",
+    "websiteURL": "https://github.com/makhataibar/emf-design",
+    "supportURL": "https://github.com/makhataibar/emf-design/blob/main/SUPPORT.md",
+    "privacyPolicyURL": "https://github.com/makhataibar/emf-design/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/makhataibar/emf-design/blob/main/TERMS.md",
+    "logo": "./assets/icon-512.png",
+    "composerIcon": "./assets/icon-64.png",
+    "defaultPrompt": [
+      "Write acceptance tests for a project table with a status filter.",
+      "Sketch a responsive Edit project dialog using EMF patterns.",
+      "Which EMF tokens should I use for a primary button and its hover state?"
+    ]
+  },
+  "review": {
+    "prompts": [
+      "Use emf-design to choose workflows for specifying, building and reviewing the Studio Alpha project table. Explain the handoff between each step.",
+      "Use analyst to write Given/When/Then checks for Studio Alpha. Orchard is Draft and Meadow is Complete. Filter by Complete, then clear all selections.",
+      "Use designer to sketch the Edit project dialog for Orchard on wide and narrow screens. Show keyboard order, required fields and validation feedback.",
+      "Use implement to outline a change to an existing localized project table without source files. Add a Status filter that resets pagination. Identify checks that still need to run.",
+      "Use tokens to find the EMF table corner radius. Give its exact CSS declaration and a usage example.",
+      "Use screenshot to review the Meadow table against a mockup. I have not attached either image yet. What should I provide before you compare them?"
+    ]
+  }
+}

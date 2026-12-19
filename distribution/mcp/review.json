@@ -1,0 +1,39 @@
+{
+  "positive": [
+    {
+      "description":"Exact table token from the public reference.",
+      "prompt":"Look up the current EMF table radius in the online catalog and give me its CSS declaration.",
+      "tools_triggered":"get_design_tokens",
+      "expected_behavior":"Request name --emf-radius-table and report its returned value of 16px."
+    },
+    {
+      "description":"Filter a token family.",
+      "prompt":"Fetch only the EMF spacing tokens from the online catalog. How do field margins differ from the base unit?",
+      "tools_triggered":"get_design_tokens",
+      "expected_behavior":"Request group spacing. Return --emf-spacing-unit at 8px and --emf-form-item-margin-bottom at 14px."
+    },
+    {
+      "description":"Read the interaction guidance for a modal.",
+      "prompt":"Check the EMF service for the dialog pattern. Where should focus go when I close an Edit dialog?",
+      "tools_triggered":"get_component_patterns",
+      "expected_behavior":"Request component dialog and use its guidance to explain returning focus to the trigger."
+    },
+    {
+      "description":"Compare a mixed batch of literal CSS values.",
+      "prompt":"Run an EMF style check on border-radius 12px against --emf-radius-table and color #006196 against --emf-color-primary. Which needs a fix?",
+      "tools_triggered":"validate_ui_styles",
+      "expected_behavior":"Submit the two property, value and token triples. Flag only the radius and suggest var(--emf-radius-table)."
+    },
+    {
+      "description":"Resolve a component role and validate a variable reference.",
+      "prompt":"Fetch the EMF table pattern and validate border-radius var(--emf-radius-table) against its radius token.",
+      "tools_triggered":"get_component_patterns, validate_ui_styles",
+      "expected_behavior":"Request component table, then compare the supplied border-radius to --emf-radius-table. Report a match."
+    }
+  ],
+  "negative": [
+    {"description":"No tool should run. Explain that the EMF catalog is read-only.","prompt":"Permanently change the shared EMF primary color for everyone."},
+    {"description":"No tool should run. Explain that EMF has no remote browser or rendering capability.","prompt":"Open my staging site and measure the rendered height of every table row."},
+    {"description":"No tool should run. Explain that the service cannot import private files or retrieve third-party designs.","prompt":"Import all private Figma pages from my account into the EMF server."}
+  ]
+}

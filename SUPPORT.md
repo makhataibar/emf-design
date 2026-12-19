@@ -1,6 +1,6 @@
 # EMF Design support
 
-[Search existing issues](https://github.com/makhataibar/emf-design-public/issues) or [open a support issue](https://github.com/makhataibar/emf-design-public/issues/new) for Aibar Makhat.
+[Search existing issues](https://github.com/makhataibar/emf-design/issues) or [open a support issue](https://github.com/makhataibar/emf-design/issues/new) for Aibar Makhat.
 
 Include the plugin version, skill name, a fictional example, the expected result and what happened. For example, report a token lookup returning a different value from the bundled CSS.
 

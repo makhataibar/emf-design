@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+
+const claude = 'dist/claude/emf-design.zip';
+const chat = 'dist/submission/emf-design-1.1.0.zip';
+const read = (zip, file) => execFileSync('unzip', ['-p',zip,file]);
+const list = zip => execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
+test('both releases contain exactly the same six public skills', () => {
+  const skills = ['analyst','designer','emf-design','implement','screenshot','tokens'];
+  const paths = skills.flatMap(name => ['SKILL.md','references/design.md','references/variables.css'].map(file => 'skills/'+name+'/'+file));
+  for (const zip of [claude,chat]) {
+    const files = list(zip);
+    assert.deepEqual(files.filter(f=>f.startsWith('skills/')).sort(),paths.sort());
+    for (const path of paths) assert.deepEqual(read(zip,path),readFileSync(path));
+    for (const file of files.filter(f=>!f.endsWith('.png'))) {
+      assert.doesNotMatch(read(zip,file).toString(), /figma\.com|\/Users\/|BEGIN .*PRIVATE KEY|<script|emf-design-public/i);
+    }
+  }
+  assert.equal(list(claude).length, 25);
+  assert.equal(JSON.parse(read(claude,'.claude-plugin/plugin.json')).author.name,'Aibar Makhat');
+  assert.equal(read(claude,'LICENSE').toString().trim(),readFileSync('TERMS.md','utf8').split('[Support]')[0].trim());
+  assert.ok(!list(claude).includes('mcp.json'));
+  assert.equal(JSON.parse(read(chat,'plugin.json')).$schema,'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+  assert.equal(JSON.parse(read(chat,'plugin.json')).version,'1.1.0');
+  assert.equal(Object.keys(JSON.parse(read(chat,'mcp.json')).mcpServers).length,1);
+});
+test('reviewer video matches the approved recording', () => {
+  assert.equal(createHash('sha256').update(readFileSync('emf-design-1.1.mp4')).digest('hex'),
+    'f6c7bad11ccaf5731024390b17fa3ed8feee7a0baccc8e3333986086308d0c65');
+});
