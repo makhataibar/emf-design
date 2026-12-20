@@ -176,25 +176,82 @@ test("each indexed destination exists and has content in every language", async 
 });
 
 test("each localized install guide offers one stable command, two independent fallback commands and a self-check", () => {
-  const [add, install] = readFileSync("INSTALL.md", "utf8").split("```text\n")[1].split("\n```")[0].split("\n");
+  const [add, install] = readFileSync("INSTALL.md", "utf8")
+    .split("```text\n")[1]
+    .split("\n```")[0]
+    .split("\n");
   const source = add.split(" ").at(-1);
   const tag = source.split("#")[1];
   const quick = "/plugin install emf-design --marketplace " + source;
   const prompts = new Set();
   for (const lang of langs) {
     const html = read(lang + "/claude/index.html");
-    const commands = Array.from(html.matchAll(/<code>([^<]+)<\/code><button data-copy/g), m=>m[1]);
-    assert.deepEqual(commands.slice(0,3), [quick, add, install]);
-    const sourceLink = 'href="https://github.com/makhataibar/emf-design/tree/' + tag + '/claude"';
-    assert.ok(html.includes(sourceLink) && html.indexOf(sourceLink) < html.indexOf(quick));
+    const commands = Array.from(
+      html.matchAll(/<code>([^<]+)<\/code><button data-copy/g),
+      (m) => m[1],
+    );
+    assert.deepEqual(commands.slice(0, 3), [quick, add, install]);
+    const sourceLink =
+      'href="https://github.com/makhataibar/emf-design/tree/' +
+      tag +
+      '/claude"';
+    assert.ok(
+      html.includes(sourceLink) &&
+        html.indexOf(sourceLink) < html.indexOf(quick),
+    );
     assert.ok(html.includes("https://code.claude.com/docs/en/quickstart"));
-    assert.match(html, /<details[^>]*>\s*<summary>[^<]+[\s\S]*?\/plugin marketplace add [^<]+<\/code>[\s\S]*?\/plugin install emf-design@emf-design<\/code>[\s\S]*?<\/details>/);
+    assert.match(
+      html,
+      /<details[^>]*>\s*<summary>[^<]+[\s\S]*?\/plugin marketplace add [^<]+<\/code>[\s\S]*?\/plugin install emf-design@emf-design<\/code>[\s\S]*?<\/details>/,
+    );
     assert.ok(html.includes("<code>/plugin</code>"));
     assert.ok(html.includes("--emf-radius-table: 16px;"));
     assert.ok(html.includes("/reload-plugins"));
     assert.match(commands[3], /^\/emf-design:tokens .+\?$/);
     prompts.add(commands[3]);
-    assert.doesNotMatch(read(lang+"/chatgpt/index.html"), /\/plugin install/);
+    assert.doesNotMatch(read(lang + "/chatgpt/index.html"), /\/plugin install/);
   }
-  assert.equal(prompts.size,3);
+  assert.equal(prompts.size, 3);
+});
+
+test("every install link maps to the matching local task and keeps the platform selector", () => {
+  for (const lang of langs) {
+    const base = "/emf-design/" + lang + "/";
+    const guide = read(lang + "/claude/index.html");
+    const home = read(lang + "/index.html");
+    assert.ok(home.includes('href="' + base + 'start/"'));
+    assert.ok(guide.includes('data-return href="' + base + 'examples/"'));
+    for (const [route, ids] of [
+      ["", ["home"]],
+      [
+        "docs/",
+        [
+          "tokens",
+          "designer",
+          "emf-design",
+          "analyst",
+          "implement",
+          "screenshot",
+          "flow",
+          "roles",
+          "skills",
+        ],
+      ],
+      ["examples/", ["filter", "edit"]],
+    ]) {
+      const page = read(lang + "/" + route + "index.html");
+      for (const id of ids) {
+        const target = base + route + (route ? "#" + id : "");
+        const path = base + "claude/#from-" + id;
+        const part = route
+          ? page.split('id="' + id + '">')[1].split("</section>")[0]
+          : page;
+        assert.ok(part.includes('href="' + path + '"'), path);
+        assert.ok(
+          guide.includes('id="from-' + id + '" href="' + target + '"'),
+          target,
+        );
+      }
+    }
+  }
 });

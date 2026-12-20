@@ -21,21 +21,36 @@ export const copy = {
     "Install the stable release from GitHub. All six skills work without an EMF account.|Установите стабильную версию с GitHub. Все шесть навыков работают без аккаунта EMF.|GitHub сайтынан тұрақты нұсқаны орнатыңыз. Алты дағдыға да EMF тіркелгісі қажет емес.",
   preview:
     "Preview how ChatGPT looks up tokens, explains patterns and checks CSS. Public installation is not offered here yet.|Посмотрите, как ChatGPT находит токены, объясняет паттерны и проверяет CSS. Ссылки на публичную установку пока нет.|ChatGPT токендерді қалай табатынын, үлгілерді түсіндіретінін және CSS мәндерін тексеретінін көріңіз. Жалпыға қолжетімді орнату сілтемесі әзірге жоқ.",
-  setup: "New to Claude Code?|Впервые в Claude Code?|Claude Code қолданбасын алғаш рет қолданасыз ба?",
-  setupHelp: "Install Claude Code and sign in. Open a Claude Code session and enter the commands at its prompt, not in your shell.|Установите Claude Code и войдите в аккаунт. Вводите команды в чате Claude Code, а не в командной строке терминала.|Claude Code қолданбасын орнатып, тіркелгіңізге кіріңіз. Пәрмендерді терминалға емес, Claude Code чатына енгізіңіз.",
-  quickstart: "Claude Code setup guide|Как настроить Claude Code|Claude Code баптау нұсқаулығы",
-  quick: "Install EMF Design|Установите EMF Design|EMF Design плагинін орнатыңыз",
-  reviewSource: "Review the source on GitHub first. Claude Code may install the plugin without asking again.|Сначала проверьте исходный код на GitHub. Claude Code может установить плагин без подтверждения.|Алдымен GitHub сайтындағы бастапқы кодты тексеріңіз. Claude Code плагинді растаусыз орнатуы мүмкін.",
+  installLink:
+    "Install in Claude Code|Установить в Claude Code|Claude Code ішінде орнату",
+  setup:
+    "New to Claude Code?|Впервые в Claude Code?|Claude Code қолданбасын алғаш рет қолданасыз ба?",
+  setupHelp:
+    "Install Claude Code and sign in. Open a Claude Code session and enter the commands at its prompt, not in your shell.|Установите Claude Code и войдите в аккаунт. Вводите команды в чате Claude Code, а не в командной строке терминала.|Claude Code қолданбасын орнатып, тіркелгіңізге кіріңіз. Пәрмендерді терминалға емес, Claude Code чатына енгізіңіз.",
+  quickstart:
+    "Claude Code setup guide|Как настроить Claude Code|Claude Code баптау нұсқаулығы",
+  quick:
+    "Install EMF Design|Установите EMF Design|EMF Design плагинін орнатыңыз",
+  reviewSource:
+    "Review the source on GitHub first. Claude Code may install the plugin without asking again.|Сначала проверьте исходный код на GitHub. Claude Code может установить плагин без подтверждения.|Алдымен GitHub сайтындағы бастапқы кодты тексеріңіз. Claude Code плагинді растаусыз орнатуы мүмкін.",
   run: "Run this in a Claude Code chat (v2.1.275 or later).|Выполните команду в чате Claude Code версии 2.1.275 или новее.|Пәрменді Claude Code чатында орындаңыз (2.1.275 немесе кейінгі нұсқа).",
-  fallback: "Older version? Install in two steps|Для старых версий — установка в два шага|Ескі нұсқаға екі қадаммен орнату",
+  fallback:
+    "Older version? Install in two steps|Для старых версий — установка в два шага|Ескі нұсқаға екі қадаммен орнату",
   add: "Add the marketplace first. Review any trust prompt before accepting.|Сначала добавьте каталог. Перед подтверждением проверьте, что доверяете источнику.|Алдымен каталогты қосыңыз. Растау алдында дереккөздің сенімді екеніне көз жеткізіңіз.",
-  finish: "Once the marketplace is ready, install the plugin.|Когда каталог добавится, установите плагин.|Каталог қосылған соң плагинді орнатыңыз.",
-  verifyInstall: "Check the installation|Проверьте установку|Орнатылғанын тексеріңіз",
-  verifyHelp: "Open <code>/plugin</code> and check that EMF Design is enabled under Installed. Then try this prompt.|Откройте <code>/plugin</code> и убедитесь, что EMF Design включён на вкладке Installed. Затем отправьте запрос.|<code>/plugin</code> пәрменін енгізіп, Installed қойындысында EMF Design қосулы екенін тексеріңіз. Содан кейін мына сұрауды жіберіңіз.",
-  lookFor: "Look for this value in the reply|Найдите в ответе это значение|Жауаптан мына мәнді табыңыз",
-  trouble: "Plugin missing or unexpected answer?|Плагин не появился или ответ отличается?|Плагин көрінбейді ме, әлде жауап басқа ма?",
-  retry: "Run <code>/reload-plugins</code> or restart Claude Code. If EMF Design is missing, try the two-step install. If the value differs, check the release version in <code>/plugin</code> and retry the full prompt.|Выполните <code>/reload-plugins</code> или перезапустите Claude Code. Если EMF Design не появился, попробуйте установку в два шага. Если значение отличается, сверьте версию в <code>/plugin</code> и повторите запрос целиком.|<code>/reload-plugins</code> пәрменін орындаңыз немесе Claude Code қолданбасын қайта іске қосыңыз. EMF Design көрінбесе, екі қадаммен орнатып көріңіз. Мән өзгеше болса, <code>/plugin</code> арқылы нұсқаны тексеріп, сұрауды толық қайталаңыз.",
-  manualCopy: "Text selected. Copy it manually.|Текст выделен. Скопируйте его вручную.|Мәтін таңдалды. Оны қолмен көшіріңіз.",
+  finish:
+    "Once the marketplace is ready, install the plugin.|Когда каталог добавится, установите плагин.|Каталог қосылған соң плагинді орнатыңыз.",
+  verifyInstall:
+    "Check the installation|Проверьте установку|Орнатылғанын тексеріңіз",
+  verifyHelp:
+    "Open <code>/plugin</code> and check that EMF Design is enabled under Installed. Then try this prompt.|Откройте <code>/plugin</code> и убедитесь, что EMF Design включён на вкладке Installed. Затем отправьте запрос.|<code>/plugin</code> пәрменін енгізіп, Installed қойындысында EMF Design қосулы екенін тексеріңіз. Содан кейін мына сұрауды жіберіңіз.",
+  lookFor:
+    "Look for this value in the reply|Найдите в ответе это значение|Жауаптан мына мәнді табыңыз",
+  trouble:
+    "Plugin missing or unexpected answer?|Плагин не появился или ответ отличается?|Плагин көрінбейді ме, әлде жауап басқа ма?",
+  retry:
+    "Run <code>/reload-plugins</code> or restart Claude Code. If EMF Design is missing, try the two-step install. If the value differs, check the release version in <code>/plugin</code> and retry the full prompt.|Выполните <code>/reload-plugins</code> или перезапустите Claude Code. Если EMF Design не появился, попробуйте установку в два шага. Если значение отличается, сверьте версию в <code>/plugin</code> и повторите запрос целиком.|<code>/reload-plugins</code> пәрменін орындаңыз немесе Claude Code қолданбасын қайта іске қосыңыз. EMF Design көрінбесе, екі қадаммен орнатып көріңіз. Мән өзгеше болса, <code>/plugin</code> арқылы нұсқаны тексеріп, сұрауды толық қайталаңыз.",
+  manualCopy:
+    "Text selected. Copy it manually.|Текст выделен. Скопируйте его вручную.|Мәтін таңдалды. Оны қолмен көшіріңіз.",
   existing:
     "Already have EMF Design? Open Plugins → EMF Design → Try in chat. Ask about the table radius below. Share only non-sensitive values.|Уже есть EMF Design? Откройте Plugins → EMF Design → Try in chat. Спросите о радиусе таблицы. Передавайте только несекретные значения.|EMF Design орнатылған ба? Plugins → EMF Design → Try in chat тармағын ашыңыз. Кесте бұрышы туралы сұраңыз. Тек құпия емес мәндерді жіберіңіз.",
   expected: "Expected result|Ожидаемый результат|Күтілетін нәтиже",

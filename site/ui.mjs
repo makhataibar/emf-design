@@ -52,6 +52,23 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     }
   };
 }
+const resume = $("[data-return]");
+if (resume) {
+  const fallback = resume.cloneNode(true);
+  function updateReturn() {
+    // The fragment selects an existing local link, never a URL from the visitor.
+    const source = document.getElementById(location.hash.slice(1));
+    if (source?.matches(".origins > a")) {
+      resume.href = source.href;
+      resume.textContent = "← " + source.textContent;
+    } else {
+      resume.href = fallback.href;
+      resume.replaceChildren(...fallback.cloneNode(true).childNodes);
+    }
+  }
+  updateReturn();
+  addEventListener("hashchange", updateReturn);
+}
 if (toggle) {
   const article = $("article");
   const current = () => {

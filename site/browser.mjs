@@ -90,7 +90,74 @@ try {
     await key("\uE015"); // ArrowDown
     await key("\uE007");
     assert.equal(await driver("/url"), home + "docs/#tokens");
-    console.log(lang, "mobile, keyboard and search passed");
+    // Follow a task link using the keyboard, then switch languages during setup.
+    await driver("/url", { url: home + "examples/#filter" });
+    await evaluate('document.querySelector("#filter .install-link").focus()');
+    await key("\uE007");
+    assert.equal(await driver("/url"), home + "claude/#from-filter");
+    const next = { en: "kk", kk: "ru", ru: "en" }[lang];
+    const nextHome = root + next + "/";
+    const switcher = `nav a[hreflang="${next}"]`;
+    assert.equal(
+      await evaluate(`document.querySelector('${switcher}').href`),
+      nextHome + "claude/#from-filter",
+    );
+    await driver("/url", { url: nextHome + "claude/#from-filter" });
+    assert.equal(
+      await evaluate('document.querySelector("[data-return]").href'),
+      nextHome + "examples/#filter",
+    );
+    await evaluate('document.querySelector("[data-return]").focus()');
+    await key("\uE007");
+    assert.equal(await driver("/url"), nextHome + "examples/#filter");
+
+    // Unknown fragments must never become arbitrary return URLs.
+    await driver("/url", { url: home + "claude/#from-//example.org" });
+    assert.equal(
+      await evaluate('document.querySelector("[data-return]").href'),
+      home + "examples/",
+    );
+    await evaluate('document.querySelectorAll(".help summary")[1].focus()');
+    await key("\uE007");
+    assert.equal(
+      await evaluate(
+        'document.querySelectorAll(".help[open] .command").length',
+      ),
+      2,
+    );
+    assert.ok(
+      await evaluate("document.documentElement.scrollWidth <= innerWidth"),
+    );
+    // Stub the clipboard so the runner can exercise both paths without OS access.
+    await evaluate(
+      'Object.defineProperty(navigator, "clipboard", {value:{writeText: async text => {window.copied = text}}}) && true',
+    );
+    for (let i = 0; i < 4; i++) {
+      const box = `document.querySelectorAll(".command")[${i}]`;
+      await evaluate(`${box}.querySelector("button").focus()`);
+      await key("\uE007");
+      assert.equal(
+        await evaluate("window.copied"),
+        await evaluate(`${box}.querySelector("code").textContent`),
+      );
+    }
+    await evaluate(
+      '(navigator.clipboard.writeText = async () => {throw Error("Denied")}, true)',
+    );
+    await key("\uE007");
+    assert.equal(
+      await evaluate("getSelection().toString()"),
+      await evaluate("window.copied"),
+    );
+    assert.ok(
+      await evaluate(
+        'Array.from(document.querySelectorAll("[role=status]")).some(el=>el.textContent)',
+      ),
+    );
+    console.log(
+      lang,
+      "mobile, keyboard, search, task return and clipboard passed",
+    );
   }
 } finally {
   await call("/" + sessionId, undefined, "DELETE");

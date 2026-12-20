@@ -943,3 +943,12 @@ video {
     margin-inline-start: auto;
   }
 }
+.install-link {
+  color: var(--blue);
+  font-size: 0.95rem;
+  min-height: calc(5 * var(--u));
+}
+.hero .install-link,
+.resume {
+  margin-top: var(--pad);
+}

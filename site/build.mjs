@@ -14,9 +14,11 @@ const base = "/emf-design/";
 const repo = "https://github.com/makhataibar/emf-design";
 const languages = { en: "English", ru: "Русский", kk: "Қазақша" };
 const entries = Object.entries(languages);
-const [add, install] = readFileSync("INSTALL.md", "utf8").match(
-  /```text\n(\/plugin marketplace add makhataibar\/emf-design#claude-v[\d.]+\n\/plugin install emf-design@emf-design)\n```/,
-)[1].split("\n");
+const [add, install] = readFileSync("INSTALL.md", "utf8")
+  .match(
+    /```text\n(\/plugin marketplace add makhataibar\/emf-design#claude-v[\d.]+\n\/plugin install emf-design@emf-design)\n```/,
+  )[1]
+  .split("\n");
 const source = add.split(" ").at(-1);
 const tag = source.split("#")[1];
 const version = tag.slice("claude-v".length);
@@ -67,7 +69,12 @@ for (const [i, [lang]] of entries.entries()) {
   function table(before = false, full = false) {
     return `<div class="table"><table><thead><tr><th>${t.project}</th><th>${t.status}</th>${full ? "<th>" + t.actions + "</th>" : ""}</tr></thead><tbody>${before ? `<tr><td>Orchard</td><td><i></i>${t.draft}</td></tr>` : ""}<tr><td>Meadow</td><td><i class="green"></i>${t.complete}</td>${full ? `<td>${t.view} →</td>` : ""}</tr></tbody></table></div>`;
   }
-  const home = `<main class="wrap"><section class="hero"><div><h1>${t.title}<br><em>${t.line}</em></h1><p>${t.intro}</p><div class="actions"><a class="cta button" href="${url}start/">${t.start} ${icon("arrow")}</a><a href="${url}chatgpt/#demo">${icon("play")}${t.demo}</a></div></div>
+  const origins = [];
+  function installLink(id, path, label) {
+    origins.push(`<a id="from-${id}" href="${url}${path}">${label}</a>`);
+    return `<a class="install-link" href="${url}claude/#from-${id}">${t.installLink} ${icon("arrow")}</a>`;
+  }
+  const home = `<main class="wrap"><section class="hero"><div><h1>${t.title}<br><em>${t.line}</em></h1><p>${t.intro}</p><div class="actions"><a class="cta button" href="${url}start/">${t.start} ${icon("arrow")}</a><a href="${url}chatgpt/#demo">${icon("play")}${t.demo}</a></div>${installLink("home", "", t.home)}</div>
  <div class="dots scene"><div class="ask"><span>✦</span>${t.ask}</div><div class="sheet"><div class="studio"><b>Studio Alpha</b>${t.projects}</div><div class="filter"><span>${t.status} · ${t.complete} ${icon("down")}</span>${t.clear}</div>${table(false, true)}</div></div></section>
  <section class="compare"><div><h3>${t.before}</h3>${table(true)}</div>${icon("arrow")}<div><h3>${t.after}</h3>${table()}</div>
  <div class="notes">${[
@@ -117,7 +124,7 @@ for (const [i, [lang]] of entries.entries()) {
     };
     const fragment = href.split("#")[1];
     return fragment
-      ? `<section tabindex="-1" id="${fragment}">${html}</section>`
+      ? `<section tabindex="-1" id="${fragment}">${html}${installLink(fragment, href, title)}</section>`
       : html;
   }
   function page(route, title, desc, body) {
@@ -199,7 +206,6 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
     <div class="expected">${t.lookFor}<code>${tokenAnswer}</code></div>
     ${help(t.trouble, `<p>${t.retry}</p><a href="${repo}/blob/main/INSTALL.md">${t.guide} ↗</a>`)}
   </div>`;
-  page("claude/", t.claude, t.install, section("claude/", t.claude, guide) + examples);
   page(
     "chatgpt/",
     t.chatgpt,
@@ -278,6 +284,15 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
       filter +
       edit +
       `<a class="more" href="${url}docs/#flow">${t.flow} →</a>`,
+  );
+  // Register only the destinations that generated an installation link.
+  const resume = `<div hidden class="origins">${origins.join("")}</div>
+    <a class="cta resume" data-return href="${url}examples/">${t.work} ${icon("arrow")}</a>`;
+  page(
+    "claude/",
+    t.claude,
+    t.install,
+    section("claude/", t.claude, guide) + resume,
   );
 }
 write("index.mjs", "export default " + JSON.stringify(index));
