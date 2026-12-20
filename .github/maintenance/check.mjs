@@ -110,18 +110,20 @@ export async function service(request = fetch) {
     )?.[0]?.matches === true
   );
 }
-async function website() {
+export async function website(request = fetch) {
   for (const lang of ['en', 'ru', 'kk']) {
     for (const route of [
       '',
       'docs/',
       'examples/',
+      'tokens/',
+      'prompts/',
       'start/',
       'chatgpt/',
       'claude/',
     ]) {
       const url = base + lang + '/' + route;
-      const r = await fetch(url, {
+      const r = await request(url, {
         redirect: 'error',
         signal: AbortSignal.timeout(15000),
       });
@@ -130,6 +132,8 @@ async function website() {
       if (
         !html.includes('<html lang="' + lang + '">') ||
         !html.includes('rel="canonical" href="' + url + '"') ||
+        (route === 'tokens/' && !html.includes('id="token-radius-table"')) ||
+        (route === 'prompts/' && !html.includes('id="prompt-analyst-template"')) ||
         !html.includes(route ? 'type="search"' : 'class="hero"')
       )
         return false;
@@ -137,6 +141,7 @@ async function website() {
   }
   for (const name of [
     'style.css',
+    'variables.css',
     'search.mjs',
     'ui.mjs',
     'index.mjs',
@@ -144,7 +149,7 @@ async function website() {
     'ru.vtt',
     'kk.vtt',
   ]) {
-    const r = await fetch(base + name, {
+    const r = await request(base + name, {
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
     });

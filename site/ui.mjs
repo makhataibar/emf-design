@@ -1,7 +1,7 @@
 const $ = (s) => document.querySelector(s);
 const hamburger = $(".hamb"),
   toggle = $(".toggle"),
-  languages = $("details");
+  languages = $("nav details");
 function expand(button, open) {
   button?.setAttribute("aria-expanded", String(open));
 }
@@ -9,7 +9,7 @@ for (const button of [hamburger, toggle].filter(Boolean)) {
   button.onclick = () => {
     const open = button.getAttribute("aria-expanded") !== "true";
     expand(button, open);
-    if (open && button === toggle) $("input").focus();
+    if (open && button === toggle) $("#links input[type=search]").focus();
   };
 }
 document.addEventListener("click", (e) => {
@@ -30,22 +30,106 @@ document.addEventListener("keydown", (e) => {
       }
   }
 });
-for (const button of document.querySelectorAll("[data-copy]")) {
-  button.hidden = false;
-  const original = button.innerHTML;
-  button.onclick = async () => {
-    const content = button.previousElementSibling;
-    try {
-      await navigator.clipboard.writeText(content.textContent);
-      button.textContent = $("article").dataset.done;
-      setTimeout(() => (button.innerHTML = original), 1500);
-    } catch {
-      getSelection().selectAllChildren(content);
+const article = $("article");
+if (article) {
+  const status = document.createElement("div");
+  status.className = "copy-status";
+  status.setAttribute("role", "status");
+  article.append(status);
+  let timeout;
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    button.hidden = false;
+    button.onclick = async () => {
+      const content =
+        button.parentElement.querySelector("code:not([hidden])") ||
+        button.previousElementSibling;
+      clearTimeout(timeout);
+      try {
+        await navigator.clipboard.writeText(content.textContent);
+        status.textContent = article.dataset.done;
+      } catch {
+        getSelection().selectAllChildren(content);
+        status.textContent = article.dataset.manual;
+      }
+      timeout = setTimeout(() => (status.textContent = ""), 3000);
+    };
+  }
+}
+
+for (const editor of document.querySelectorAll(".editor")) {
+  const original =
+    editor.parentElement.querySelector("[data-original]").textContent;
+  const fields = [...editor.querySelectorAll("input")];
+  const preview = editor.querySelector("[data-preview]");
+  function refresh() {
+    let i = 0;
+    preview.textContent = original.replace(
+      /\[[^\]]+\]/g,
+      (slot) => fields[i++].value.trim() || slot,
+    );
+    editor.querySelector(".live").hidden = !fields.some((field) =>
+      field.value.trim(),
+    );
+  }
+  editor.hidden = false;
+  editor.oninput = refresh;
+  editor.querySelector("[data-clear]").onclick = () => {
+    for (const field of fields) field.value = "";
+    refresh();
+    fields[0].focus();
+  };
+  refresh();
+}
+
+function enableExplorer(search) {
+  const filter = $("#token-filter"),
+    format = $("#format");
+  const groups = [...document.querySelectorAll(".token-group")];
+  const showFormat = () => {
+    for (const row of document.querySelectorAll(".snippet")) {
+      row
+        .querySelectorAll("code")
+        .forEach((code, i) => (code.hidden = i !== format.selectedIndex));
     }
   };
+  function apply() {
+    const q = filter.value.trim();
+    const ids = new Set(
+      search(q, document.documentElement.lang)
+        .filter((x) => x.href.startsWith("tokens/#"))
+        .map((x) => x.href.split("#")[1]),
+    );
+    for (const group of groups) {
+      for (const row of group.querySelectorAll("section"))
+        row.hidden = !!q && !ids.has(row.id);
+      group.hidden = !group.querySelector("section:not([hidden])");
+    }
+    $("#no-tokens").hidden = groups.some((group) => !group.hidden);
+  }
+  function reveal() {
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row?.closest(".token-grid")) return;
+    if (row.hidden) {
+      filter.value = "";
+      apply();
+    }
+    row.scrollIntoView();
+  }
+  $(".tool-controls").hidden = false;
+  format.onchange = showFormat;
+  filter.oninput = apply;
+  showFormat();
+  apply();
+  reveal();
+  addEventListener("hashchange", reveal);
+  // Selecting the same hash a second time does not fire hashchange.
+  $("#links").addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (link?.hash === location.hash && link.pathname === location.pathname)
+      reveal();
+  });
 }
 if (toggle) {
-  const article = $("article");
   const current = () => {
     const id =
       location.hash || (location.pathname.endsWith("/docs/") ? "#tokens" : "");
@@ -65,10 +149,12 @@ if (toggle) {
       document.getElementById(a.hash.slice(1))?.focus();
   });
   const { search } = await import("./search.mjs");
-  const input = $("input"),
+  if ($("#token-filter")) enableExplorer(search);
+  const input = $("#links input[type=search]"),
     results = $("#results");
   input.parentElement.hidden = false;
   document.addEventListener("keydown", (e) => {
+    if (e.target.closest(".editor")) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (toggle.offsetWidth) expand(toggle, true);
