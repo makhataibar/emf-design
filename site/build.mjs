@@ -7,6 +7,7 @@ import {
 } from "node:fs";
 import { icon, diagram } from "./art.mjs";
 import { words, copy, roles, skills } from "./content.mjs";
+import { toolWords, explorer, library } from "./tools.mjs";
 import { cues } from "./captions.mjs";
 
 const out = "dist/emf-design/";
@@ -55,7 +56,10 @@ for (const [i, [lang]] of entries.entries()) {
     return parts[i];
   }
   const t = Object.fromEntries(
-    Object.entries({ ...copy, ...words }).map(([k, v]) => [k, tr(v)]),
+    Object.entries({ ...copy, ...words, ...toolWords }).map(([k, v]) => [
+      k,
+      tr(v),
+    ]),
   );
   const url = base + lang + "/";
   write(
@@ -69,6 +73,10 @@ for (const [i, [lang]] of entries.entries()) {
   function table(before = false, full = false) {
     return `<div class="table"><table><thead><tr><th>${t.project}</th><th>${t.status}</th>${full ? "<th>" + t.actions + "</th>" : ""}</tr></thead><tbody>${before ? `<tr><td>Orchard</td><td><i></i>${t.draft}</td></tr>` : ""}<tr><td>Meadow</td><td><i class="green"></i>${t.complete}</td>${full ? `<td>${t.view} →</td>` : ""}</tr></tbody></table></div>`;
   }
+  const tools = [
+    ["tokens/", t.explorer, "tokens", t.tokenDesc, explorer],
+    ["prompts/", t.library, "analyst", t.promptDesc, library],
+  ];
   const origins = [];
   function installLink(id, path, label) {
     origins.push(`<a id="from-${id}" href="${url}${path}">${label}</a>`);
@@ -76,6 +84,7 @@ for (const [i, [lang]] of entries.entries()) {
   }
   const home = `<main class="wrap"><section class="hero"><div><h1>${t.title}<br><em>${t.line}</em></h1><p>${t.intro}</p><div class="actions"><a class="cta button" href="${url}start/">${t.start} ${icon("arrow")}</a><a href="${url}chatgpt/#demo">${icon("play")}${t.demo}</a></div>${installLink("home", "", t.home)}</div>
  <div class="dots scene"><div class="ask"><span>✦</span>${t.ask}</div><div class="sheet"><div class="studio"><b>Studio Alpha</b>${t.projects}</div><div class="filter"><span>${t.status} · ${t.complete} ${icon("down")}</span>${t.clear}</div>${table(false, true)}</div></div></section>
+ <section class="free-tools"><h2>${t.free}</h2><div class="choices">${tools.map(([href, title, key, desc]) => `<a class="card" href="${url}${href}"><b>${icon(key)} ${title} →</b>${desc}</a>`).join("")}</div></section>
  <section class="compare"><div><h3>${t.before}</h3>${table(true)}</div>${icon("arrow")}<div><h3>${t.after}</h3>${table()}</div>
  <div class="notes">${[
    [t.statusTitle, t.statusText],
@@ -96,36 +105,47 @@ for (const [i, [lang]] of entries.entries()) {
     ["claude/", "Claude Code", "implement"],
     ["chatgpt/", "ChatGPT", "play"],
     ["examples/", t.examples, "examples"],
+    ...tools.map(([route, title, key]) => [route, title, key]),
     ["docs/#roles", t.roles, "designer"],
     ["docs/#flow", t.flow, "emf-design"],
-    ...skills.map(([k]) => ["docs/#" + k, t[k], k]),
+    ...skills.map(([k], index) => [
+      "docs/#" + k,
+      t[k],
+      k,
+      index === 0 ? t.skills : "",
+    ]),
   ];
   function sidebar() {
     return `<aside><button class="toggle" aria-expanded="false" aria-controls="links">${icon("search")}${t.browse}${icon("down")}</button>
  <div id="links"><label hidden>${icon("search")}<input type="search" placeholder="${t.search}" aria-label="${t.search}" aria-controls="results"><kbd>⌘K</kbd></label>
  <div id="results" aria-live="polite" data-empty="${t.empty}" hidden></div>
- <div id="sections">${navItems.map(([href, label, key], i) => `${i === 6 ? "<h4>" + t.skills + "</h4>" : ""}<a href="${url}${href}">${icon(key)}${label}</a>`).join("")}</div></div></aside>`;
+ <div id="sections">${navItems.map(([href, label, key, heading]) => `${heading ? "<h4>" + heading + "</h4>" : ""}<a href="${url}${href}">${icon(key)}${label}</a>`).join("")}</div></div></aside>`;
   }
   // Index each translated section under its stable route, excluding site navigation.
-  function section(href, title, html) {
-    const text = html
-      .replace(
-        /<svg\b[^>]*>[\s\S]*?<\/svg>|<button\b[^>]*>[\s\S]*?<\/button>/g,
-        " ",
-      )
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+  function section(href, title, html, searchable) {
+    const text =
+      searchable ??
+      html
+        .replace(
+          /<svg\b[^>]*>[\s\S]*?<\/svg>|<button\b[^>]*>[\s\S]*?<\/button>/g,
+          " ",
+        )
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     const row = (index[href] ??= {});
     if (row[lang]) throw Error("Duplicate search target " + href);
     row[lang] = {
       title,
       text: text.startsWith(title + " ") ? text.slice(title.length + 1) : text,
     };
-    const fragment = href.split("#")[1];
-    return fragment
-      ? `<section tabindex="-1" id="${fragment}">${html}${installLink(fragment, href, title)}</section>`
-      : html;
+    const [route, fragment] = href.split("#");
+    if (!fragment) return html;
+    const link =
+      route === "docs/" || route === "examples/"
+        ? installLink(fragment, href, title)
+        : "";
+    return `<section tabindex="-1" id="${fragment}">${html}${link}</section>`;
   }
   function page(route, title, desc, body) {
     const path = lang + "/" + route;
@@ -158,7 +178,7 @@ ${alternate}
 <nav id="nav"><a href="${url}docs/">${t.docs}</a><a href="${url}examples/">${t.examples}</a>
 <details><summary aria-label="${t.language}">${icon("globe")}${lang.toUpperCase()}${icon("down")}</summary><div>${switcher}</div></details>
 <a class="git" href="${repo}">GitHub ↗</a></nav></div></header>
-${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data-done="${t.done}" data-manual="${t.manualCopy}"><div class="crumb"><a href="${url}docs/">${t.docs}</a> / ${route === "docs/" ? t.skills : title}</div>${body}</article></main>` : body}
+${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data-done="${t.done}" data-manual="${t.manual}"><div class="crumb"><a href="${url}docs/">${t.docs}</a> / ${route === "docs/" ? t.skills : title}</div>${body}</article></main>` : body}
 <footer class="wrap">${["support", "privacy", "terms"].map((k) => `<a href="${repo}/blob/main/${k.toUpperCase()}.md">${t[k]}</a>`).join("")}</footer></body></html>`,
     );
   }
@@ -182,6 +202,11 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
    .join("")}</div>`,
     ) + examples,
   );
+  for (const [route, title, , desc, render] of tools) {
+    const intro = section(route, title, `<h1>${title}</h1><p>${desc}</p>`);
+    const links = `<div class="platform-links"><a href="${repo}/blob/main/INSTALL.md">${t.claude} ↗</a><a href="${url}chatgpt/#demo">${t.chatgpt} →</a></div>`;
+    page(route, title, desc, intro + links + render({ t, tr, section }));
+  }
   const tokenPrompt = tr(skills.find(([id]) => id === "tokens")[1]);
   const tokenAnswer = "--emf-radius-table: 16px;";
   function command(value) {

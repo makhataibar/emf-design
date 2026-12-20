@@ -49,8 +49,6 @@ export const copy = {
     "Plugin missing or unexpected answer?|Плагин не появился или ответ отличается?|Плагин көрінбейді ме, әлде жауап басқа ма?",
   retry:
     "Run <code>/reload-plugins</code> or restart Claude Code. If EMF Design is missing, try the two-step install. If the value differs, check the release version in <code>/plugin</code> and retry the full prompt.|Выполните <code>/reload-plugins</code> или перезапустите Claude Code. Если EMF Design не появился, попробуйте установку в два шага. Если значение отличается, сверьте версию в <code>/plugin</code> и повторите запрос целиком.|<code>/reload-plugins</code> пәрменін орындаңыз немесе Claude Code қолданбасын қайта іске қосыңыз. EMF Design көрінбесе, екі қадаммен орнатып көріңіз. Мән өзгеше болса, <code>/plugin</code> арқылы нұсқаны тексеріп, сұрауды толық қайталаңыз.",
-  manualCopy:
-    "Text selected. Copy it manually.|Текст выделен. Скопируйте его вручную.|Мәтін таңдалды. Оны қолмен көшіріңіз.",
   existing:
     "Already have EMF Design? Open Plugins → EMF Design → Try in chat. Ask about the table radius below. Share only non-sensitive values.|Уже есть EMF Design? Откройте Plugins → EMF Design → Try in chat. Спросите о радиусе таблицы. Передавайте только несекретные значения.|EMF Design орнатылған ба? Plugins → EMF Design → Try in chat тармағын ашыңыз. Кесте бұрышы туралы сұраңыз. Тек құпия емес мәндерді жіберіңіз.",
   expected: "Expected result|Ожидаемый результат|Күтілетін нәтиже",
