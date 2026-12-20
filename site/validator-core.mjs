@@ -2,13 +2,31 @@
 // A selector must match a known role exactly. Never infer a role from a value.
 const patterns = {
   table: ["table,.table", { "border-radius": "radius-table" }],
-  card: [".card", { "border-radius": "radius-lg", "background-color": "color-bg-container" }],
-  rowHover: ["tr:hover,table tr:hover,.table-row:hover", { "background-color": "color-bg-table-hover" }],
-  primary: [".btn-primary,.button-primary,.primary-button,button.primary", { "background-color": "color-primary" }],
-  primaryHover: [".btn-primary:hover,.button-primary:hover,.primary-button:hover,button.primary:hover", { "background-color": "color-primary-hover" }],
+  card: [
+    ".card",
+    { "border-radius": "radius-lg", "background-color": "color-bg-container" },
+  ],
+  rowHover: [
+    "tr:hover,table tr:hover,.table-row:hover",
+    { "background-color": "color-bg-table-hover" },
+  ],
+  primary: [
+    ".btn-primary,.button-primary,.primary-button,button.primary",
+    { "background-color": "color-primary" },
+  ],
+  primaryHover: [
+    ".btn-primary:hover,.button-primary:hover,.primary-button:hover,button.primary:hover",
+    { "background-color": "color-primary-hover" },
+  ],
   field: [".form-item", { "margin-bottom": "form-item-margin-bottom" }],
-  alert: [".alert-warning,.warning-alert", { "background-color": "color-warning-bg" }],
-  page: ["body,.page", { "background-color": "color-bg-page", color: "color-text" }],
+  alert: [
+    ".alert-warning,.warning-alert",
+    { "background-color": "color-warning-bg" },
+  ],
+  page: [
+    "body,.page",
+    { "background-color": "color-bg-page", color: "color-text" },
+  ],
   custom: ["", {}],
 };
 export const roles = Object.keys(patterns);
@@ -30,9 +48,11 @@ const families = {
 export const properties = Object.keys(families);
 
 export function compatible(tokens, property) {
-  return [...tokens.keys()].filter((name) =>
-    name.startsWith("--emf-" + families[property] + "-") ||
-    (property === "margin-bottom" && name === "--emf-form-item-margin-bottom"),
+  return [...tokens.keys()].filter(
+    (name) =>
+      name.startsWith("--emf-" + families[property] + "-") ||
+      (property === "margin-bottom" &&
+        name === "--emf-form-item-margin-bottom"),
   );
 }
 
@@ -46,11 +66,12 @@ export function defaultTarget(role, property) {
 // Compare single literals, never computed styles. Leave compound values,
 // nested functions, resource references and internal comments for review.
 function supported(family, value) {
-  if (/^(inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test(value)) return false;
+  if (/^(inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test(value))
+    return false;
   if (family === "font") {
-    return value.split(",").every((face) =>
-      /^(?:[\w -]+|"[\w -]+"|'[\w -]+')$/.test(face.trim()),
-    );
+    return value
+      .split(",")
+      .every((face) => /^(?:[\w -]+|"[\w -]+"|'[\w -]+')$/.test(face.trim()));
   }
   if (family === "color") {
     if (/^#(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})$/i.test(value)) return true;
@@ -58,15 +79,20 @@ function supported(family, value) {
     const rgb = /^rgba?\(([^()]*)\)$/i.exec(value);
     if (!rgb) return false;
     const channels = rgb[1].split(",");
-    return [3, 4].includes(channels.length) &&
-      channels.every((n) => /^(?:\d*\.)?\d+%?$/.test(n.trim()));
+    return (
+      [3, 4].includes(channels.length) &&
+      channels.every((n) => /^(?:\d*\.)?\d+%?$/.test(n.trim()))
+    );
   }
   return /^(?:0|-?(?:\d*\.)?\d+(?:px|em|rem|%))$/i.test(value);
 }
 
 function normalized(value) {
   if (value.startsWith("#")) return value.toLowerCase();
-  return value.split(",").map((part) => part.trim()).join(",");
+  return value
+    .split(",")
+    .map((part) => part.trim())
+    .join(",");
 }
 
 // JS trim() also removes characters that can be part of a CSS identifier.
@@ -74,29 +100,39 @@ const nonCSSSpace = /[^\S \t\r\n\f]/;
 
 export function checkValue(tokens, { role, property, value, target }) {
   const unchecked = { state: "unchecked", reason: "syntax" };
-  if (!properties.includes(property) || nonCSSSpace.test(value)) return unchecked;
+  if (!properties.includes(property) || nonCSSSpace.test(value))
+    return unchecked;
   const raw = value.trim();
   const variable = /^var\(\s*(--[\w-]+)\s*(?:,([\s\S]*))?\)$/.exec(raw);
   const literal = variable ? variable[2]?.trim() : raw;
-  if (literal !== undefined && !supported(families[property], literal)) return unchecked;
+  if (literal !== undefined && !supported(families[property], literal))
+    return unchecked;
   if (!roles.includes(role)) return { state: "review", reason: "component" };
   target = defaultTarget(role, property) || target;
   if (!target || !compatible(tokens, property).includes(target))
     return { state: "review", reason: "token" };
   const expected = tokens.get(target);
   const result = { target, expected };
-  const equal = literal === undefined || normalized(literal) === normalized(expected);
+  const equal =
+    literal === undefined || normalized(literal) === normalized(expected);
   if (variable && variable[1] !== target) result.reason = "role";
   else if (!equal) result.reason = variable ? "fallback" : "value";
   else return { ...result, state: "match" };
-  return { ...result, state: "fix", replacement: `var(${target}, ${expected})` };
+  return {
+    ...result,
+    state: "fix",
+    replacement: `var(${target}, ${expected})`,
+  };
 }
 
 // Only separators outside comments, strings and balanced blocks count.
 // An incomplete block, nested rule or at-rule is one opaque source range.
 function* blocks(css) {
   const stack = [];
-  let from = 0, open = -1, ends = [], invalid = false;
+  let from = 0,
+    open = -1,
+    ends = [],
+    invalid = false;
   for (let i = 0; i < css.length; i++) {
     const ch = css[i];
     if (ch === "/" && css[i + 1] === "*") {
@@ -106,8 +142,7 @@ function* blocks(css) {
     } else if (ch === "\\") {
       i++;
     } else if (ch === '"' || ch === "'") {
-      while (++i < css.length && css[i] !== ch)
-        if (css[i] === "\\") i++;
+      while (++i < css.length && css[i] !== ch) if (css[i] === "\\") i++;
     } else if (ch === "{" || ch === "(" || ch === "[") {
       if (ch === "{") {
         if (stack.length) invalid = true;
@@ -144,7 +179,9 @@ function* blocks(css) {
 // Read values and construct edits from the original text at those offsets.
 function mask(text) {
   return text.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, (chunk) =>
-    chunk.length >= 4 && chunk.endsWith("*/") ? " ".repeat(chunk.length) : chunk,
+    chunk.length >= 4 && chunk.endsWith("*/")
+      ? " ".repeat(chunk.length)
+      : chunk,
   );
 }
 
@@ -154,20 +191,36 @@ function declaration(tokens, css, from, to, role, targets) {
   if (!clean.trim()) return;
   const original = raw.trim() + (css[to] === ";" ? ";" : "");
   const colon = clean.indexOf(":");
-  if (colon < 0 || nonCSSSpace.test(clean)) return { original, state: "unchecked", reason: "syntax" };
+  if (colon < 0 || nonCSSSpace.test(clean))
+    return { original, state: "unchecked", reason: "syntax" };
   const property = clean.slice(0, colon).trim().toLowerCase();
-  const body = clean.slice(colon + 1).trimEnd().replace(/!\s*important$/i, "").trimEnd();
+  const body = clean
+    .slice(colon + 1)
+    .trimEnd()
+    .replace(/!\s*important$/i, "")
+    .trimEnd();
   const end = from + colon + 1 + body.length;
   const start = end - body.trimStart().length;
   const value = css.slice(start, end);
-  const data = checkValue(tokens, { role, property, value, target: targets.get(start) });
+  const data = checkValue(tokens, {
+    role,
+    property,
+    value,
+    target: targets.get(start),
+  });
   const row = { original, property, start, end, value, ...data };
   if (data.replacement)
-    row.fix = (css.slice(from, start) + data.replacement + css.slice(end, to)).trim() + ";";
+    row.fix =
+      (css.slice(from, start) + data.replacement + css.slice(end, to)).trim() +
+      ";";
   return row;
 }
 
-export function checkCSS(tokens, css, { roles = new Map(), targets = new Map() } = {}) {
+export function checkCSS(
+  tokens,
+  css,
+  { roles = new Map(), targets = new Map() } = {},
+) {
   const rules = [];
   for (const { from, end, open, ends, invalid } of blocks(css)) {
     const original = css.slice(from, end).trim();
@@ -175,13 +228,18 @@ export function checkCSS(tokens, css, { roles = new Map(), targets = new Map() }
     const heading = invalid ? "" : mask(css.slice(from, open));
     const selector = heading.trim();
     const group = selector.split(",").map((name) => name.trim());
-    const simple = !nonCSSSpace.test(heading) && group.every((name) =>
-      known.has(name) || /^[.#]?-?[_a-zA-Z][\w-]*$/.test(name),
-    );
+    const simple =
+      !nonCSSSpace.test(heading) &&
+      group.every(
+        (name) => known.has(name) || /^[.#]?-?[_a-zA-Z][\w-]*$/.test(name),
+      );
     const inferred = known.get(group[0]);
-    const conflict = simple && group.length > 1 &&
+    const conflict =
+      simple &&
+      group.length > 1 &&
       (!inferred || group.some((name) => known.get(name) !== inferred));
-    const role = simple && !conflict ? inferred || roles.get(rules.length) : undefined;
+    const role =
+      simple && !conflict ? inferred || roles.get(rules.length) : undefined;
     const declarations = [];
     if (simple && !conflict) {
       let start = open + 1;
@@ -192,8 +250,13 @@ export function checkCSS(tokens, css, { roles = new Map(), targets = new Map() }
       }
     }
     if (!declarations.length)
-      declarations.push({ original, state: "unchecked", reason: conflict ? "conflict" : "syntax" });
-    const needsRole = !inferred && declarations.some((d) => d.state !== "unchecked");
+      declarations.push({
+        original,
+        state: "unchecked",
+        reason: conflict ? "conflict" : "syntax",
+      });
+    const needsRole =
+      !inferred && declarations.some((d) => d.state !== "unchecked");
     rules.push({ selector, role, needsRole, declarations });
   }
   return rules;

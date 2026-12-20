@@ -169,7 +169,7 @@ if (toggle) {
     results = $("#results");
   input.parentElement.hidden = false;
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest(".editor")) return;
+    if (e.target.closest(".editor, .lab, [data-validator]")) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (toggle.offsetWidth) expand(toggle, true);
@@ -209,4 +209,18 @@ if (toggle) {
     }
   };
   input.oninput();
+}
+
+if ($("[data-demo]")) {
+  const { enablePractice } = await import("./practice.mjs");
+  for (const demo of document.querySelectorAll("[data-demo]")) enablePractice(demo);
+}
+if ($("#checklist-run")) {
+  const { initChecklists } = await import("./checklist-ui.mjs");
+  initChecklists($("#checklist-run"));
+}
+
+if ($("[data-validator]")) {
+  const { initValidator } = await import("./validator-ui.mjs");
+  initValidator();
 }

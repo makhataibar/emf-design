@@ -3,6 +3,13 @@ import { icon } from "./art.mjs";
 import { prompts } from "./prompts.mjs";
 
 export const toolWords = {
+  validator: "CSS validator|Проверка CSS|CSS тексеру",
+  validatorDesc:
+    "Check a value or paste styles for several components. Review fixes before copying. Your CSS stays in this tab.|Проверьте одно значение или вставьте стили нескольких компонентов. Выберите исправления и скопируйте результат. CSS остаётся в этой вкладке.|Бір мәнді тексеріңіз немесе бірнеше компоненттің стилін енгізіңіз. Түзетулерді таңдап, нәтижені көшіріңіз. CSS осы қойындыда қалады.",
+  checklists:
+    "Interactive checklists|Интерактивные чек-листы|Интерактивті тексеру тізімдері",
+  checkDesc:
+    "Practice on four examples or test your own app. Record results and export a report.|Попробуйте четыре примера или проверьте своё приложение. Отметьте результаты и выгрузите отчёт.|Төрт мысалда жаттығыңыз немесе өз қолданбаңызды тексеріңіз. Нәтижелерді белгілеп, есепті жүктеп алыңыз.",
   free: "Free tools|Бесплатные инструменты|Тегін құралдар",
   explorer: "Token explorer|Каталог токенов|Токендер каталогы",
   library: "Prompt library|Библиотека запросов|Сұраулар кітапханасы",
@@ -111,7 +118,7 @@ const groups = [
 ];
 
 const sheet = readFileSync("skills/designer/references/variables.css", "utf8");
-const tokens = new Map(
+export const tokens = new Map(
   [...sheet.matchAll(/(--emf-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
     name,
     value,

@@ -16,15 +16,23 @@ const states = (rules) => rows(rules).map((result) => result.state);
 const all = (rules) => new Set(rows(rules).map((row) => row.start));
 
 test("the same value can match, need a fix, or need a component", () => {
-  const css = ".card { border-radius: 12px; }\ntable { border-radius: 12px; }\n.panel { border-radius: 12px; }";
+  const css =
+    ".card { border-radius: 12px; }\ntable { border-radius: 12px; }\n.panel { border-radius: 12px; }";
   const rules = inspect(css);
   assert.deepEqual(states(rules), ["match", "fix", "review"]);
-  assert.deepEqual(rows(rules).map((r) => r.target), [
-    "--emf-radius-lg", "--emf-radius-table", undefined,
-  ]);
+  assert.deepEqual(
+    rows(rules).map((r) => r.target),
+    ["--emf-radius-lg", "--emf-radius-table", undefined],
+  );
   assert.equal(rows(rules)[1].fix, `border-radius: ${table};`);
   assert.equal(applyFixes(css, rules, new Set()), css);
-  assert.equal(applyFixes(css, rules, all(rules)), css.replace("table { border-radius: 12px", "table { border-radius: " + table));
+  assert.equal(
+    applyFixes(css, rules, all(rules)),
+    css.replace(
+      "table { border-radius: 12px",
+      "table { border-radius: " + table,
+    ),
+  );
   const roles = new Map([[2, "card"]]);
   assert.deepEqual(states(inspect(css, { roles })), ["match", "fix", "match"]);
   roles.set(2, "table");
@@ -32,7 +40,9 @@ test("the same value can match, need a fix, or need a component", () => {
 });
 
 test("compare the exact role and the fallback, including a multi-comma stack", () => {
-  const radius = (value) => checkValue(tokens, { role: "table", property: "border-radius", value }).state;
+  const radius = (value) =>
+    checkValue(tokens, { role: "table", property: "border-radius", value })
+      .state;
   assert.equal(radius("16px"), "match");
   assert.equal(radius("var( --emf-radius-table )"), "match");
   assert.equal(radius(table), "match");
@@ -40,7 +50,8 @@ test("compare the exact role and the fallback, including a multi-comma stack", (
   assert.equal(radius("var(--emf-radius-lg,16px)"), "fix");
   assert.equal(radius("var(--EMF-radius-table,16px)"), "fix");
   const font = tokens.get("--emf-font-family");
-  const literal = (value) => checkValue(tokens, { role: "page", property: "font-family", value }).state;
+  const literal = (value) =>
+    checkValue(tokens, { role: "page", property: "font-family", value }).state;
   assert.equal(literal(font), "match");
   assert.equal(literal(`var(--emf-font-family, ${font})`), "match");
   assert.equal(literal('var(--emf-font-family, "Inter")'), "fix");
@@ -48,26 +59,47 @@ test("compare the exact role and the fallback, including a multi-comma stack", (
 });
 
 test("keep duplicate declarations, Unicode, comments, whitespace, and priorities intact", () => {
-  const css = "/* 🎨 } ; */\r\ntable /* 💡 */ {\r\n\tBORDER-RADIUS /**/ : /*💡*/ 12px /**/ ! /**/ ImPorTant; border-radius:4px!important; border-radius: 6px }";
+  const css =
+    "/* 🎨 } ; */\r\ntable /* 💡 */ {\r\n\tBORDER-RADIUS /**/ : /*💡*/ 12px /**/ ! /**/ ImPorTant; border-radius:4px!important; border-radius: 6px }";
   const rules = inspect(css);
   const [a, b, c] = rows(rules);
   assert.deepEqual(states(rules), ["fix", "fix", "fix"]);
-  for (const { start, end, value } of [a, b, c]) assert.equal(css.slice(start, end), value);
-  assert.equal(applyFixes(css, rules, new Set([b.start])), css.replace("4px", table));
-  assert.equal(applyFixes(css, rules, all(rules)), css.replace(/12px|4px|6px/g, table));
+  for (const { start, end, value } of [a, b, c])
+    assert.equal(css.slice(start, end), value);
+  assert.equal(
+    applyFixes(css, rules, new Set([b.start])),
+    css.replace("4px", table),
+  );
+  assert.equal(
+    applyFixes(css, rules, all(rules)),
+    css.replace(/12px|4px|6px/g, table),
+  );
   assert.equal(b.fix, `border-radius:${table}!important;`);
-  assert.equal(a.fix, `BORDER-RADIUS /**/ : /*💡*/ ${table} /**/ ! /**/ ImPorTant;`);
+  assert.equal(
+    a.fix,
+    `BORDER-RADIUS /**/ : /*💡*/ ${table} /**/ ! /**/ ImPorTant;`,
+  );
 });
 
 test("shared rules with different or unknown roles stay untouched", () => {
-  const css = ".card, table { border-radius: 12px } table, .panel {border-radius:4px} table, .table { border-radius: 12px }";
-  const rules = inspect(css, { roles: new Map([[0, "table"], [1, "table"]]) });
+  const css =
+    ".card, table { border-radius: 12px } table, .panel {border-radius:4px} table, .table { border-radius: 12px }";
+  const rules = inspect(css, {
+    roles: new Map([
+      [0, "table"],
+      [1, "table"],
+    ]),
+  });
   assert.deepEqual(states(rules), ["unchecked", "unchecked", "fix"]);
-  assert.equal(applyFixes(css, rules, all(rules)), css.slice(0, css.lastIndexOf("12px")) + table + " }");
+  assert.equal(
+    applyFixes(css, rules, all(rules)),
+    css.slice(0, css.lastIndexOf("12px")) + table + " }",
+  );
 });
 
 test("an unknown selector is identified for that rule only", () => {
-  const css = ".panel {border-radius:12px;background-color:#fff}.panel{border-radius:12px}.scorecard{border-radius:12px}";
+  const css =
+    ".panel {border-radius:12px;background-color:#fff}.panel{border-radius:12px}.scorecard{border-radius:12px}";
   const rules = inspect(css, { roles: new Map([[0, "table"]]) });
   assert.deepEqual(states(rules), ["fix", "review", "review", "review"]);
   assert.equal(rows(rules)[1].reason, "token");
@@ -81,19 +113,37 @@ test("component states and form spacing are explicit, gaps need a chosen target"
     .form-item {margin-bottom:14px; gap:16px}`;
   const rules = inspect(css);
   assert.deepEqual(states(rules), ["fix", "fix", "fix", "match", "review"]);
-  assert.deepEqual(rows(rules).map((r) => r.target), [
-    "--emf-color-primary", "--emf-color-primary-hover", "--emf-color-bg-table-hover", "--emf-form-item-margin-bottom", undefined,
-  ]);
+  assert.deepEqual(
+    rows(rules).map((r) => r.target),
+    [
+      "--emf-color-primary",
+      "--emf-color-primary-hover",
+      "--emf-color-bg-table-hover",
+      "--emf-form-item-margin-bottom",
+      undefined,
+    ],
+  );
   const key = rows(rules).at(-1).start;
   const targets = new Map([[key, "--emf-spacing-unit"]]);
-  assert.equal(rows(inspect(css, { targets })).at(-1).replacement, "var(--emf-spacing-unit, 8px)");
+  assert.equal(
+    rows(inspect(css, { targets })).at(-1).replacement,
+    "var(--emf-spacing-unit, 8px)",
+  );
   targets.set(key, "--emf-radius-table");
   assert.equal(rows(inspect(css, { targets })).at(-1).state, "review");
 });
 
 test("all nine properties and every published token support an explicit comparison", () => {
   assert.deepEqual([...properties].sort(), [
-    "background-color", "border-color", "border-radius", "color", "font-family", "gap", "margin", "margin-bottom", "padding",
+    "background-color",
+    "border-color",
+    "border-radius",
+    "color",
+    "font-family",
+    "gap",
+    "margin",
+    "margin-bottom",
+    "padding",
   ]);
   assert.equal(tokens.size, 31);
   const covered = new Set();
@@ -103,8 +153,17 @@ test("all nine properties and every published token support an explicit comparis
     for (const target of choices) {
       covered.add(target);
       const expected = tokens.get(target);
-      for (const value of [expected, `var(${target})`, `var(${target}, ${expected})`]) {
-        const result = checkValue(tokens, { property, role: "custom", target, value });
+      for (const value of [
+        expected,
+        `var(${target})`,
+        `var(${target}, ${expected})`,
+      ]) {
+        const result = checkValue(tokens, {
+          property,
+          role: "custom",
+          target,
+          value,
+        });
         assert.equal(result.state, "match", `${property} · ${value}`);
       }
     }
@@ -115,7 +174,7 @@ test("all nine properties and every published token support an explicit comparis
 test("treat resources, strings and unsupported syntax as inert and continue with clear rules", () => {
   const source = [
     '@import url("https://example.invalid/?;}");',
-    '@media (min-width:1px){table{border-radius:12px}}',
+    "@media (min-width:1px){table{border-radius:12px}}",
     '.card {background-color:url("https://example.invalid/;}.card{border-radius:4px}"); content:";}"; width:2em}',
     "table { border-radius: calc(6px + 6px); border-radius: 4px 8px; border-radius: var(--size, /*keep*/12px); }",
     "table { & .card {border-radius:4px} }",
@@ -125,8 +184,14 @@ test("treat resources, strings and unsupported syntax as inert and continue with
   ].join("\n");
   const rules = inspect(source);
   assert.ok(rows(rules).length >= 8);
-  assert.deepEqual(states(rules).filter((s) => s !== "unchecked"), ["fix"]);
-  assert.equal(applyFixes(source, rules, all(rules)), source.replace("x>\"; border-radius: 12px", "x>\"; border-radius: " + table));
+  assert.deepEqual(
+    states(rules).filter((s) => s !== "unchecked"),
+    ["fix"],
+  );
+  assert.equal(
+    applyFixes(source, rules, all(rules)),
+    source.replace('x>"; border-radius: 12px', 'x>"; border-radius: ' + table),
+  );
 });
 
 test("malformed values, selectors and unclosed lexemes cannot produce edits", () => {
@@ -145,7 +210,10 @@ test("malformed values, selectors and unclosed lexemes cannot produce edits", ()
   ]) {
     const rules = inspect(css);
     assert.ok(states(rules).length);
-    assert.ok(states(rules).every((state) => state === "unchecked"), css);
+    assert.ok(
+      states(rules).every((state) => state === "unchecked"),
+      css,
+    );
     assert.equal(applyFixes(css, rules, all(rules)), css);
   }
   assert.deepEqual(inspect("/* only a comment */"), []);
@@ -159,8 +227,13 @@ test("generated tools share public examples, static links and localized controls
   assert.equal(typeof initValidator, "function");
   for (const [lang, tableName] of ["Table", "Таблица", "Кесте"].entries()) {
     const tr = (text) => text.split("|")[lang] || text;
-    const t = Object.fromEntries(Object.entries({ ...copy, ...words, ...toolWords }).map(([key, value]) => [key, tr(value)]));
-    const section = (href, title, markup) => `<section id="${href.split("#")[1]}">${markup}</section>`;
+    const t = Object.fromEntries(
+      Object.entries({ ...copy, ...words, ...toolWords }).map(
+        ([key, value]) => [key, tr(value)],
+      ),
+    );
+    const section = (href, title, markup) =>
+      `<section id="${href.split("#")[1]}">${markup}</section>`;
     const preview = validatorPreview({ tokens, tr, t, section });
     assert.ok(preview.includes(`>${tableName}</option>`));
     assert.ok(preview.includes('href="../validator/#table-radius"'));
@@ -170,14 +243,23 @@ test("generated tools share public examples, static links and localized controls
     assert.ok(html.includes(`>${tableName}</option>`));
     assert.ok(html.includes(table));
     assert.ok(html.includes(".panel { border-radius: 12px; }"));
-    assert.doesNotMatch(html + preview, /undefined|\[object Object\]|<form|data-unsaved/);
+    assert.doesNotMatch(
+      html + preview,
+      /undefined|\[object Object\]|<form|data-unsaved/,
+    );
   }
 });
 
 test("a conflicting selector list never inherits the first component's label", () => {
   const [mixed, complex, unknown] = inspect(
     ".card, table {border-radius:4px} :is(table, .card) {border-radius:12px} .3 {border-radius:6px}",
-    { roles: new Map([[0, "table"], [1, "table"], [2, "card"]]) },
+    {
+      roles: new Map([
+        [0, "table"],
+        [1, "table"],
+        [2, "card"],
+      ]),
+    },
   );
   assert.equal(mixed.role, undefined);
   assert.equal(mixed.declarations[0].reason, "conflict");
@@ -186,6 +268,11 @@ test("a conflicting selector list never inherits the first component's label", (
 });
 
 test("CSS whitespace does not include nonbreaking spaces in identifiers or dimensions", () => {
-  const css = "table\u00a0{border-radius:12px} table{border-radius\u00a0:12px; border-radius:12px\u00a0}";
-  assert.deepEqual(states(inspect(css)), ["unchecked", "unchecked", "unchecked"]);
+  const css =
+    "table\u00a0{border-radius:12px} table{border-radius\u00a0:12px; border-radius:12px\u00a0}";
+  assert.deepEqual(states(inspect(css)), [
+    "unchecked",
+    "unchecked",
+    "unchecked",
+  ]);
 });

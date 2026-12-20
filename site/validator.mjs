@@ -4,9 +4,11 @@ import { properties, roles } from "./validator-core.mjs";
 const components = {
   table: "Table|Таблица|Кесте",
   card: "Card|Карточка|Карточка",
-  rowHover: "Table row on hover|Строка при наведении|Меңзер тигендегі кесте жолы",
+  rowHover:
+    "Table row on hover|Строка при наведении|Меңзер тигендегі кесте жолы",
   primary: "Primary button|Основная кнопка|Негізгі батырма",
-  primaryHover: "Primary button on hover|Основная кнопка при наведении|Меңзер тигендегі негізгі батырма",
+  primaryHover:
+    "Primary button on hover|Основная кнопка при наведении|Меңзер тигендегі негізгі батырма",
   field: "Form field|Поле формы|Пішін өрісі",
   alert: "Warning alert|Предупреждение|Ескерту",
   page: "Page|Страница|Бет",
@@ -22,25 +24,35 @@ const labels = {
   review: "Needs context|Нужно уточнить|Нақтылау қажет",
   fix: "Fix available|Есть исправление|Түзету бар",
   unchecked: "Unchecked|Не проверено|Тексерілмеді",
-  syntax: "Unsupported property or syntax.|Свойство или синтаксис не поддерживается.|Қасиет немесе синтаксис қолданылмайды.",
-  conflict: "Split this rule to check each component.|Разделите правило, чтобы проверить каждый компонент.|Әр компонентті тексеру үшін ережені бөліңіз.",
+  syntax:
+    "Unsupported property or syntax.|Свойство или синтаксис не поддерживается.|Қасиет немесе синтаксис қолданылмайды.",
+  conflict:
+    "Split this rule to check each component.|Разделите правило, чтобы проверить каждый компонент.|Әр компонентті тексеру үшін ережені бөліңіз.",
   role: "Different variable|Другая переменная|Басқа айнымалы",
   fallback: "Different fallback|Другое запасное значение|Қосалқы мән өзгеше",
   select: "Include in CSS|Включить в CSS|CSS кодына қосу",
   selected: "Selected|Выбрано|Таңдалды",
   enter: "Enter a value.|Введите значение.|Мәнді енгізіңіз.",
-  empty: "Paste a CSS rule to start.|Вставьте правило CSS.|CSS ережесін қойыңыз.",
+  empty:
+    "Paste a CSS rule to start.|Вставьте правило CSS.|CSS ережесін қойыңыз.",
 };
 
 // Keep the browser bundle independent of the site generator and its filesystem.
 function data(tr, tokens) {
-  const text = Object.fromEntries(Object.entries(labels).map(([key, value]) => [key, tr(value)]));
-  const json = JSON.stringify({ text, tokens: [...tokens] }).replaceAll("<", "\\u003c");
+  const text = Object.fromEntries(
+    Object.entries(labels).map(([key, value]) => [key, tr(value)]),
+  );
+  const json = JSON.stringify({ text, tokens: [...tokens] }).replaceAll(
+    "<",
+    "\\u003c",
+  );
   return `<script type="application/json" data-validator-data>${json}</script>`;
 }
 
 function options(tr, keys) {
-  return keys.map((key) => `<option value="${key}">${tr(components[key])}</option>`).join("");
+  return keys
+    .map((key) => `<option value="${key}">${tr(components[key])}</option>`)
+    .join("");
 }
 
 export function validatorPreview({ tr, tokens }) {
@@ -61,10 +73,18 @@ export function validatorPreview({ tr, tokens }) {
 
 export function validator({ t, tr, section, tokens }) {
   const value = tokens.get("--emf-radius-lg");
-  const example = [".card", "table", ".panel"].map((selector) => `${selector} { border-radius: ${value}; }`).join("\n");
-  const title = tr("Check one value|Проверка одного значения|Бір мәнді тексеру");
-  const usage = tr("Use a literal value or var() with an optional fallback.|Введите значение или var() с необязательным запасным значением.|Мәнді немесе var() функциясын енгізіңіз. Қосалқы мәнді де көрсетуге болады.");
-  const single = section("validator/#table-radius", title,
+  const example = [".card", "table", ".panel"]
+    .map((selector) => `${selector} { border-radius: ${value}; }`)
+    .join("\n");
+  const title = tr(
+    "Check one value|Проверка одного значения|Бір мәнді тексеру",
+  );
+  const usage = tr(
+    "Use a literal value or var() with an optional fallback.|Введите значение или var() с необязательным запасным значением.|Мәнді немесе var() функциясын енгізіңіз. Қосалқы мәнді де көрсетуге болады.",
+  );
+  const single = section(
+    "validator/#table-radius",
+    title,
     `<h2>${title}</h2>
     <noscript><p>${tr("Enable JavaScript to check CSS.|Включите JavaScript для проверки CSS.|CSS кодын тексеру үшін JavaScript қызметін қосыңыз.")}</p>
       <code>border-radius: var(--emf-radius-table, ${tokens.get("--emf-radius-table")});</code></noscript>
@@ -77,7 +97,8 @@ export function validator({ t, tr, section, tokens }) {
       </div>
       <p id="value-help">${usage}</p>
       <div data-check-result role="status"></div>
-    </div>`, `${usage} ${tr(components.table)} · ${tr(components.card)} · border-radius`,
+    </div>`,
+    `${usage} ${tr(components.table)} · ${tr(components.card)} · border-radius`,
   );
   return `<div data-validator="full" data-discard="${t.discard}">
     ${single}

@@ -1,5 +1,6 @@
 // W3C WebDriver on the runner's local ChromeDriver. No npm dependencies.
 import { mkdirSync, writeFileSync } from "node:fs";
+import { testLabs } from "./labs.browser.mjs";
 import assert from "node:assert/strict";
 const root = `http://127.0.0.1:${process.env.SITE_PORT || 8314}/emf-design/`;
 async function call(path, body, method = body ? "POST" : "GET") {
@@ -89,7 +90,8 @@ try {
     );
     assert.ok(
       intro.toLowerCase().includes(terminal[lang]) && intro.includes("2.1.292"),
-      lang + " should explain the terminal and shortcut version before the command with help collapsed",
+      lang +
+        " should explain the terminal and shortcut version before the command with help collapsed",
     );
     await key("\uE004");
     assert.ok(
@@ -120,7 +122,10 @@ try {
       await driver("/url", { url: home + route });
       await evaluate('document.querySelector("' + selector + '").click()');
       assert.equal(await driver("/url"), home + "claude/#from-" + id);
-      assert.equal(await evaluate('document.querySelector("[data-return]").href'), home + route);
+      assert.equal(
+        await evaluate('document.querySelector("[data-return]").href'),
+        home + route,
+      );
       await evaluate('document.querySelector("[data-return]").click()');
       assert.equal(await driver("/url"), home + route);
     }
@@ -374,6 +379,19 @@ try {
       lang,
       "token filtering, copy, templates, privacy and language passed",
     );
+    await testLabs({
+      driver,
+      exec,
+      click,
+      field,
+      text,
+      evaluate,
+      lang,
+      home,
+      root,
+      clipboard,
+      key,
+    });
   }
   // The templates and all CSS formats must still be readable without scripts.
   await driver("/goog/cdp/execute", {
@@ -416,16 +434,35 @@ try {
         "examples",
         "tokens",
         "prompts",
+        "checklists",
+        "validator",
       ]) {
         const url = root + lang + "/" + (page ? page + "/" : "");
         await driver("/url", { url });
+        const ready = {
+          validator: "[data-check-result][data-state]",
+          checklists: '[data-ready="true"]',
+          tokens: "[data-example-result][data-state]",
+          examples: "[data-demo]:not([hidden])",
+        }[page];
+        if (ready)
+          await driver("/element", { using: "css selector", value: ready });
         assert.equal(await evaluate("document.documentElement.lang"), lang);
         assert.equal(await evaluate("innerWidth"), width);
         assert.ok(
           await evaluate("document.documentElement.scrollWidth <= innerWidth"),
           url + " at " + width,
         );
-        if (["", "tokens", "prompts", "claude"].includes(page)) {
+        if (
+          [
+            "",
+            "tokens",
+            "prompts",
+            "claude",
+            "checklists",
+            "validator",
+          ].includes(page)
+        ) {
           if (page)
             await driver("/element", {
               using: "css selector",
@@ -435,10 +472,20 @@ try {
             `dist/review/${lang}-${page || "home"}-${width}.png`,
             Buffer.from(await driver("/screenshot"), "base64"),
           );
+          if (page === "checklists" || page === "validator") {
+            const example = page === "checklists" ? "#filter" : "[data-rules]";
+            await evaluate(
+              `document.querySelector("${example}").scrollIntoView()`,
+            );
+            writeFileSync(
+              `dist/review/${lang}-${page}-detail-${width}.png`,
+              Buffer.from(await driver("/screenshot"), "base64"),
+            );
+          }
         }
       }
     }
-    console.log("24 layouts at", width, "passed");
+    console.log("30 layouts at", width, "passed");
   }
 } finally {
   await call("/" + sessionId, undefined, "DELETE");

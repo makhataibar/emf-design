@@ -1,5 +1,10 @@
 import {
-  checkValue, checkCSS, applyFixes, compatible, defaultTarget, roles,
+  checkValue,
+  checkCSS,
+  applyFixes,
+  compatible,
+  defaultTarget,
+  roles,
 } from "./validator-core.mjs";
 
 // Pasted text is only ever displayed as text, including in the copy fallback.
@@ -13,14 +18,18 @@ function node(tag, value, className) {
 export function initValidator() {
   const root = document.querySelector("[data-validator]");
   const find = (selector) => root.querySelector(selector);
-  const { text, tokens: entries } = JSON.parse(find("[data-validator-data]").textContent);
+  const { text, tokens: entries } = JSON.parse(
+    find("[data-validator-data]").textContent,
+  );
   const tokens = new Map(entries);
-  for (const element of root.querySelectorAll("[data-interactive]")) element.hidden = false;
+  for (const element of root.querySelectorAll("[data-interactive]"))
+    element.hidden = false;
 
   function verdict(row) {
     const line = node("div", "", "v-line");
     line.append(node("strong", text[row.state], "v-status"));
-    if (row.target) line.append(node("code", `${row.target} · ${row.expected}`));
+    if (row.target)
+      line.append(node("code", `${row.target} · ${row.expected}`));
     if (["syntax", "conflict", "role", "fallback"].includes(row.reason))
       line.append(node("span", text[row.reason]));
     return line;
@@ -60,7 +69,9 @@ export function initValidator() {
   function suggestion(fix, label) {
     const line = node("div", "", "v-suggestion");
     const code = node("code", fix);
-    const button = find("[data-fix-template]").content.firstElementChild.cloneNode(true);
+    const button = find(
+      "[data-fix-template]",
+    ).content.firstElementChild.cloneNode(true);
     button.setAttribute("aria-label", button.textContent + " · " + label);
     button.onclick = () => copy(code);
     line.append(code, button);
@@ -79,16 +90,25 @@ export function initValidator() {
   let rules;
 
   function trackChanges() {
-    root.toggleAttribute("data-unsaved", Boolean(
-      role.selectedIndex || property.selectedIndex || value.value !== value.defaultValue ||
-      (!target.parentElement.hidden && target.value) || source.value !== source.defaultValue ||
-      choices.roles.size || choices.targets.size || selected.size,
-    ));
+    root.toggleAttribute(
+      "data-unsaved",
+      Boolean(
+        role.selectedIndex ||
+          property.selectedIndex ||
+          value.value !== value.defaultValue ||
+          (!target.parentElement.hidden && target.value) ||
+          source.value !== source.defaultValue ||
+          choices.roles.size ||
+          choices.targets.size ||
+          selected.size,
+      ),
+    );
   }
 
   function fillTargets(select, key, chosen) {
     select.replaceChildren(new Option(text.token, ""));
-    for (const name of compatible(tokens, key)) select.add(new Option(name, name));
+    for (const name of compatible(tokens, key))
+      select.add(new Option(name, name));
     select.value = chosen || "";
   }
 
@@ -101,12 +121,17 @@ export function initValidator() {
       return;
     }
     const row = checkValue(tokens, {
-      role: role.value, value: value.value, property: property.value, target: target.value,
+      role: role.value,
+      value: value.value,
+      property: property.value,
+      target: target.value,
     });
     view.dataset.state = row.state;
     view.replaceChildren(verdict(row));
     if (row.replacement)
-      view.append(suggestion(`${property.value}: ${row.replacement};`, property.value));
+      view.append(
+        suggestion(`${property.value}: ${row.replacement};`, property.value),
+      );
     if (row.reason === "token") view.append(node("span", text.token));
   }
 
@@ -156,7 +181,11 @@ export function initValidator() {
     item.dataset.state = row.state;
     const label = `${rule.selector} · ${row.original}`;
     item.append(node("code", row.original, "v-original"), verdict(row));
-    if (rule.role && row.state !== "unchecked" && !defaultTarget(rule.role, row.property)) {
+    if (
+      rule.role &&
+      row.state !== "unchecked" &&
+      !defaultTarget(rule.role, row.property)
+    ) {
       const select = node("select");
       select.id = "rule-target-" + row.start;
       select.dataset.target = "";
@@ -209,7 +238,9 @@ export function initValidator() {
       rulesView.append(group);
     });
     find("[data-summary]").textContent = rules.length
-      ? Object.entries(counts).map(([key, n]) => `${text[key]} ${n}`).join(" · ")
+      ? Object.entries(counts)
+          .map(([key, n]) => `${text[key]} ${n}`)
+          .join(" · ")
       : text.empty;
     updateOutput();
   }

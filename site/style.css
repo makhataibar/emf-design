@@ -1218,3 +1218,15 @@ article .notice {
     margin-bottom: var(--pad);
   }
 }
+
+/* Keep the four tools balanced at intermediate widths. */
+.free-tools .choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 40em) {
+  .free-tools .choices { grid-template-columns: minmax(0, 1fr); }
+}
+.lab + .platform-links,
+[data-validator] + .platform-links {
+  margin-top: var(--pad);
+}

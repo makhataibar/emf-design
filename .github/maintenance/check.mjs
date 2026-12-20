@@ -118,6 +118,8 @@ export async function website(request = fetch) {
       'examples/',
       'tokens/',
       'prompts/',
+      'validator/',
+      'checklists/',
       'start/',
       'chatgpt/',
       'claude/',
@@ -132,6 +134,8 @@ export async function website(request = fetch) {
       if (
         !html.includes('<html lang="' + lang + '">') ||
         !html.includes('rel="canonical" href="' + url + '"') ||
+        (route === 'validator/' && !html.includes('id="table-radius"')) ||
+        (route === 'checklists/' && !html.includes('id="checklist-run"')) ||
         (route === 'tokens/' && !html.includes('id="token-radius-table"')) ||
         (route === 'prompts/' && !html.includes('id="prompt-analyst-template"')) ||
         !html.includes(route ? 'type="search"' : 'class="hero"')
@@ -144,6 +148,13 @@ export async function website(request = fetch) {
     'variables.css',
     'search.mjs',
     'ui.mjs',
+    'validator-ui.mjs',
+    'validator-core.mjs',
+    'validator.css',
+    'practice.mjs',
+    'runs.mjs',
+    'checklist-ui.mjs',
+    'checklists.css',
     'index.mjs',
     'en.vtt',
     'ru.vtt',

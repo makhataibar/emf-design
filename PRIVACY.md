@@ -2,6 +2,12 @@
 
 Effective December 18, 2026 · Publisher Aibar Makhat
 
+## Free website tools
+
+The website checks pasted CSS and prepares prompts and reports in your browser. It has no analytics. Your CSS, prompt inputs, test results, names and notes stay in the browser unless you choose to share them. Use fictional data and keep sensitive information out of these fields.
+
+The site remembers your language. Checklist saving is off by default. **Save on this device** stores the selected run’s name, mode, results and notes in this browser profile. People using the same profile may see them. Under **Saved runs**, delete one run or clear all saved runs. Clearing browser data can also remove them. Export reports before clearing data. Copies and downloaded files remain under your control.
+
 ## Using the plugin
 
 The Claude bundle and EMF Design 1.0 use bundled references without an EMF server. ChatGPT edition 1.1 adds a remote service hosted on Cloudflare Workers.

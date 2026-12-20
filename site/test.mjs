@@ -13,6 +13,8 @@ for (const lang of langs)
       "claude/",
       "chatgpt/",
       "prompts/",
+      "validator/",
+      "checklists/",
       "tokens/",
       "docs/",
       "examples/",
@@ -107,6 +109,8 @@ test("all language versions share routes with self canonicals and translated met
       "claude/",
       "chatgpt/",
       "prompts/",
+      "validator/",
+      "checklists/",
       "tokens/",
     ]) {
       const html = read(lang + "/" + route + "index.html");
@@ -129,8 +133,8 @@ test("all language versions share routes with self canonicals and translated met
       assert.equal(html.includes('type="search"'), !!route);
       if (!route) assert.equal(html.match(/<table>/g).length, 3);
     }
-  assert.equal(titles.size, 24);
-  assert.equal(descriptions.size, 24);
+  assert.equal(titles.size, 30);
+  assert.equal(descriptions.size, 30);
 });
 test("cross-language search returns each section once with local text and valid targets", async () => {
   const { search } = await import("../dist/emf-design/search.mjs");
@@ -175,7 +179,9 @@ test("each indexed destination exists and has content in every language", async 
 });
 
 test("each localized install guide offers one stable command, two independent fallback commands and a self-check", () => {
-  const { version } = JSON.parse(readFileSync("claude/.claude-plugin/plugin.json"));
+  const { version } = JSON.parse(
+    readFileSync("claude/.claude-plugin/plugin.json"),
+  );
   const tag = "claude-v" + version;
   const source = "makhataibar/emf-design#" + tag;
   const quick = "claude plugin install emf-design --marketplace " + source;
@@ -197,9 +203,9 @@ test("each localized install guide offers one stable command, two independent fa
     assert.deepEqual(commands, expected);
     for (const cmd of expected)
       assert.ok(
-        html.split('data-copy hidden aria-label="').some(
-          (label) => label.split('"')[0].endsWith(" — " + cmd),
-        ),
+        html
+          .split('data-copy hidden aria-label="')
+          .some((label) => label.split('"')[0].endsWith(" — " + cmd)),
         cmd,
       );
 
@@ -220,7 +226,10 @@ test("each localized install guide offers one stable command, two independent fa
     assert.ok(step.includes("EMF Design " + version));
     assert.ok(step.includes("emf-design@emf-design"));
     assert.ok(step.includes("claude plugin enable emf-design@emf-design"));
-    assert.doesNotMatch(html, /\/plugin |\/emf-design:tokens|\/reload-plugins|2\.1\.275/);
+    assert.doesNotMatch(
+      html,
+      /\/plugin |\/emf-design:tokens|\/reload-plugins|2\.1\.275/,
+    );
     assert.ok(!read(lang + "/chatgpt/index.html").includes(quick));
   }
 });
@@ -329,7 +338,7 @@ test("each skill has a standalone example and a static, editable template", asyn
 test("the tools are discoverable, with stable install and preview paths", () => {
   for (const lang of langs) {
     const base = "/emf-design/" + lang + "/";
-    for (const route of ["tokens/", "prompts/"]) {
+    for (const route of ["tokens/", "prompts/", "validator/", "checklists/"]) {
       for (const page of [
         "",
         "start/",
@@ -339,6 +348,8 @@ test("the tools are discoverable, with stable install and preview paths", () => 
         "examples/",
         "tokens/",
         "prompts/",
+        "validator/",
+        "checklists/",
       ])
         assert.ok(
           read(lang + "/" + page + "index.html").includes(
@@ -380,12 +391,14 @@ test("daily checks require real localized tools, not just a generic HTML respons
     if (path === broken)
       body = body
         .replaceAll("token-radius-table", "absent")
-        .replaceAll("prompt-analyst-template", "absent");
+        .replaceAll("prompt-analyst-template", "absent")
+        .replaceAll("table-radius", "absent")
+        .replaceAll("checklist-run", "absent");
     return new Response(body);
   };
   assert.equal(await website(serve()), true);
   for (const lang of langs)
-    for (const route of ["tokens/", "prompts/"]) {
+    for (const route of ["tokens/", "prompts/", "validator/", "checklists/"]) {
       assert.equal(
         await website(serve(lang + "/" + route)),
         false,
@@ -422,5 +435,46 @@ test("translated prompt and token searches keep the item and use the reader's la
     const result = search(query, lang).find((r) => r.href === href);
     assert.ok(result, query);
     assert.ok((result.title + " " + result.excerpt).includes(word), word);
+  }
+});
+
+test("all four translated exercises have stable steps, working previews and distinct URL targets", async () => {
+  const { search } = await import("../dist/emf-design/search.mjs");
+  let ids;
+  for (const lang of langs) {
+    const checks = read(lang + "/checklists/index.html");
+    const examples = read(lang + "/examples/index.html");
+    const steps = [...checks.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(steps.length >= 12);
+    assert.equal(new Set(steps).size, steps.length);
+    ids ??= steps;
+    assert.deepEqual(steps, ids);
+    for (const scenario of ["filter", "edit", "responsive", "confirm"]) {
+      assert.ok(checks.includes('id="' + scenario + '"'));
+      assert.ok(examples.includes("checklists/#" + scenario));
+      assert.ok(examples.includes('data-demo="' + scenario + '"'));
+    }
+    assert.ok(
+      read(lang + "/tokens/index.html").includes("validator/#table-radius"),
+    );
+    assert.ok(
+      read(lang + "/validator/index.html").includes('id="table-radius"'),
+    );
+    assert.ok(
+      search("Interactive checklists", lang).some(
+        (x) => x.href === "checklists/",
+      ),
+    );
+    assert.ok(search("CSS", lang).some((x) => x.href === "validator/"));
+    for (const name of [
+      "validator-ui.mjs",
+      "validator-core.mjs",
+      "validator.css",
+      "checklist-ui.mjs",
+      "practice.mjs",
+      "runs.mjs",
+      "checklists.css",
+    ])
+      assert.ok(existsSync(join(dir, name)), name);
   }
 });

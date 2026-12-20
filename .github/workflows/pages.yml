@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node site/build.mjs && node --test site/test.mjs
+      - run: node site/build.mjs && node --test site/test.mjs site/*.test.mjs
       - name: Check mobile layouts and keyboard navigation
         run: |
           python3 -m http.server 8314 --bind 127.0.0.1 --directory dist &
@@ -80,11 +80,13 @@ jobs:
           check style.css '.hero'
           check variables.css '--emf-radius-table'
           check language.js 'navigator.languages'
+          check validator-ui.mjs 'initValidator'
+          check checklist-ui.mjs 'initChecklists'
           check icon.svg '<svg'
           check emf-design-1.1.mp4 'ftyp'
           for lang in en ru kk; do
             check "$lang.vtt" 'WEBVTT'
-            for path in '' start/ claude/ chatgpt/ docs/ examples/ tokens/ prompts/; do
+            for path in '' start/ claude/ chatgpt/ docs/ examples/ tokens/ prompts/ validator/ checklists/; do
               check "$lang/$path" "<html lang=\"$lang\">"
               case "$path" in
                 '') marker="/$lang/start/" ;;
@@ -98,6 +100,8 @@ jobs:
                 docs/) marker='id="tokens"' ;;
                 examples/) marker='Meadow' ;;
                 tokens/) marker='id="token-radius-table"' ;;
+                validator/) marker='id="table-radius"' ;;
+                checklists/) marker='id="checklist-run"' ;;
                 prompts/) marker='id="prompt-analyst-template"' ;;
               esac
               grep -Fq "$marker" "$RUNNER_TEMP/resource"

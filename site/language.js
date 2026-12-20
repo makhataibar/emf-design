@@ -31,6 +31,11 @@ if (document.documentElement.dataset.root) {
         menu.open = false;
         menu.querySelector("summary").focus();
       } else {
+        const pending = document.querySelector("[data-unsaved][data-discard]");
+        if (pending && !window.confirm(pending.dataset.discard)) {
+          event.preventDefault();
+          return;
+        }
         const warning = document.querySelector("[data-discard]");
         const fields = [...document.querySelectorAll(".editor input")];
         if (warning && fields.some((field) => field.value)) {
