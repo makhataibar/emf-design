@@ -1,7 +1,7 @@
 const $ = (s) => document.querySelector(s);
 const hamburger = $(".hamb"),
   toggle = $(".toggle"),
-  languages = $("details");
+  languages = $("nav details");
 function expand(button, open) {
   button?.setAttribute("aria-expanded", String(open));
 }
@@ -33,14 +33,22 @@ document.addEventListener("keydown", (e) => {
 for (const button of document.querySelectorAll("[data-copy]")) {
   button.hidden = false;
   const original = button.innerHTML;
+  const feedback = document.createElement("span");
+  feedback.setAttribute("role", "status");
+  button.parentElement.after(feedback);
+  let reset;
   button.onclick = async () => {
     const content = button.previousElementSibling;
+    clearTimeout(reset);
+    feedback.textContent = "";
     try {
       await navigator.clipboard.writeText(content.textContent);
       button.textContent = $("article").dataset.done;
-      setTimeout(() => (button.innerHTML = original), 1500);
+      reset = setTimeout(() => (button.innerHTML = original), 1500);
     } catch {
+      button.innerHTML = original;
       getSelection().selectAllChildren(content);
+      feedback.textContent = $("article").dataset.manual;
     }
   };
 }

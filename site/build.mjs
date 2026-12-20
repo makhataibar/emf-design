@@ -14,9 +14,13 @@ const base = "/emf-design/";
 const repo = "https://github.com/makhataibar/emf-design";
 const languages = { en: "English", ru: "Русский", kk: "Қазақша" };
 const entries = Object.entries(languages);
-const install = readFileSync("INSTALL.md", "utf8").match(
+const [add, install] = readFileSync("INSTALL.md", "utf8").match(
   /```text\n(\/plugin marketplace add makhataibar\/emf-design#claude-v[\d.]+\n\/plugin install emf-design@emf-design)\n```/,
-)[1];
+)[1].split("\n");
+const source = add.split(" ").at(-1);
+const tag = source.split("#")[1];
+const version = tag.slice("claude-v".length);
+const quick = "/plugin install emf-design --marketplace " + source;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 for (const file of [
@@ -147,7 +151,7 @@ ${alternate}
 <nav id="nav"><a href="${url}docs/">${t.docs}</a><a href="${url}examples/">${t.examples}</a>
 <details><summary aria-label="${t.language}">${icon("globe")}${lang.toUpperCase()}${icon("down")}</summary><div>${switcher}</div></details>
 <a class="git" href="${repo}">GitHub ↗</a></nav></div></header>
-${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data-done="${t.done}"><div class="crumb"><a href="${url}docs/">${t.docs}</a> / ${route === "docs/" ? t.skills : title}</div>${body}</article></main>` : body}
+${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data-done="${t.done}" data-manual="${t.manualCopy}"><div class="crumb"><a href="${url}docs/">${t.docs}</a> / ${route === "docs/" ? t.skills : title}</div>${body}</article></main>` : body}
 <footer class="wrap">${["support", "privacy", "terms"].map((k) => `<a href="${repo}/blob/main/${k.toUpperCase()}.md">${t[k]}</a>`).join("")}</footer></body></html>`,
     );
   }
@@ -173,18 +177,29 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
   );
   const tokenPrompt = tr(skills.find(([id]) => id === "tokens")[1]);
   const tokenAnswer = "--emf-radius-table: 16px;";
-  page(
-    "claude/",
-    t.claude,
-    t.install,
-    section(
-      "claude/",
-      t.claude,
-      `<h1>${t.claude}</h1><p>${t.install}</p><p>${t.commands}</p><pre>${install}</pre><p>${t.restart}</p>
- ${box(t.prompt, "/emf-design:tokens " + tokenPrompt)}${box(t.expected, tokenAnswer, true)}
- <a class="more" href="${repo}/blob/main/INSTALL.md">${t.guide} ↗</a>`,
-    ) + examples,
-  );
+  function command(value) {
+    return `<div class="box command"><code>${value}</code><button data-copy hidden>${icon("copy")}${t.copy}</button></div>`;
+  }
+  function help(label, content) {
+    return `<details class="help"><summary>${label}${icon("down")}</summary>${content}</details>`;
+  }
+  const guide = `<div class="install">
+    <h1>${t.claude}</h1>
+    <p>${t.install}</p>
+    ${help(t.setup, `<p>${t.setupHelp}</p><a href="https://code.claude.com/docs/en/quickstart">${t.quickstart} ↗</a>`)}
+    <h2><span>1</span>${t.quick}</h2>
+    <a class="source" href="${repo}/tree/${tag}/claude">makhataibar/emf-design · v${version} ↗</a>
+    <p>${t.reviewSource}</p>
+    <p>${t.run}</p>
+    ${command(quick)}
+    ${help(t.fallback, `<p>${t.add}</p>${command(add)}<p>${t.finish}</p>${command(install)}`)}
+    <h2><span>2</span>${t.verifyInstall}</h2>
+    <p>${t.verifyHelp}</p>
+    ${command("/emf-design:tokens " + tokenPrompt)}
+    <div class="expected">${t.lookFor}<code>${tokenAnswer}</code></div>
+    ${help(t.trouble, `<p>${t.retry}</p><a href="${repo}/blob/main/INSTALL.md">${t.guide} ↗</a>`)}
+  </div>`;
+  page("claude/", t.claude, t.install, section("claude/", t.claude, guide) + examples);
   page(
     "chatgpt/",
     t.chatgpt,

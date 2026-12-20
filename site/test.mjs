@@ -33,13 +33,6 @@ for (const lang of langs)
       (d) => d.isDirectory(),
     ))
       assert.ok(docs.includes('id="' + skill.name + '"'), skill.name);
-    assert.ok(
-      read(lang + "/claude/index.html").includes(
-        readFileSync("INSTALL.md", "utf8")
-          .split("```text\n")[1]
-          .split("\n```")[0],
-      ),
-    );
     const video = read(lang + "/chatgpt/index.html");
     assert.ok(video.includes('srclang="' + lang + '" default'));
     assert.equal(video.match(/<track /g).length, 3);
@@ -180,4 +173,28 @@ test("each indexed destination exists and has content in every language", async 
       );
     }
   }
+});
+
+test("each localized install guide offers one stable command, two independent fallback commands and a self-check", () => {
+  const [add, install] = readFileSync("INSTALL.md", "utf8").split("```text\n")[1].split("\n```")[0].split("\n");
+  const source = add.split(" ").at(-1);
+  const tag = source.split("#")[1];
+  const quick = "/plugin install emf-design --marketplace " + source;
+  const prompts = new Set();
+  for (const lang of langs) {
+    const html = read(lang + "/claude/index.html");
+    const commands = Array.from(html.matchAll(/<code>([^<]+)<\/code><button data-copy/g), m=>m[1]);
+    assert.deepEqual(commands.slice(0,3), [quick, add, install]);
+    const sourceLink = 'href="https://github.com/makhataibar/emf-design/tree/' + tag + '/claude"';
+    assert.ok(html.includes(sourceLink) && html.indexOf(sourceLink) < html.indexOf(quick));
+    assert.ok(html.includes("https://code.claude.com/docs/en/quickstart"));
+    assert.match(html, /<details[^>]*>\s*<summary>[^<]+[\s\S]*?\/plugin marketplace add [^<]+<\/code>[\s\S]*?\/plugin install emf-design@emf-design<\/code>[\s\S]*?<\/details>/);
+    assert.ok(html.includes("<code>/plugin</code>"));
+    assert.ok(html.includes("--emf-radius-table: 16px;"));
+    assert.ok(html.includes("/reload-plugins"));
+    assert.match(commands[3], /^\/emf-design:tokens .+\?$/);
+    prompts.add(commands[3]);
+    assert.doesNotMatch(read(lang+"/chatgpt/index.html"), /\/plugin install/);
+  }
+  assert.equal(prompts.size,3);
 });
