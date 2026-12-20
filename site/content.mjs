@@ -33,7 +33,7 @@ export const copy = {
     "Install EMF Design|Установите EMF Design|EMF Design плагинін орнатыңыз",
   reviewSource:
     "Review the source on GitHub first. Claude Code may install the plugin without asking again.|Сначала проверьте исходный код на GitHub. Claude Code может установить плагин без подтверждения.|Алдымен GitHub сайтындағы бастапқы кодты тексеріңіз. Claude Code плагинді растаусыз орнатуы мүмкін.",
-  run: "Run this in a Claude Code chat (v2.1.275 or later).|Выполните команду в чате Claude Code версии 2.1.275 или новее.|Пәрменді Claude Code чатында орындаңыз (2.1.275 немесе кейінгі нұсқа).",
+  run: "Sign in to Claude Code (v2.1.275 or later) and run this command in chat.|Войдите в Claude Code (версия 2.1.275 или новее) и выполните команду в чате.|Claude Code жүйесіне кіріңіз де, пәрменді чатта орындаңыз (2.1.275 немесе кейінгі нұсқа).",
   fallback:
     "Older version? Install in two steps|Для старых версий — установка в два шага|Ескі нұсқаға екі қадаммен орнату",
   add: "Add the marketplace first. Review any trust prompt before accepting.|Сначала добавьте каталог. Перед подтверждением проверьте, что доверяете источнику.|Алдымен каталогты қосыңыз. Растау алдында дереккөздің сенімді екеніне көз жеткізіңіз.",

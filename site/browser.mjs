@@ -95,6 +95,14 @@ try {
     await evaluate('document.querySelector("#filter .install-link").focus()');
     await key("\uE007");
     assert.equal(await driver("/url"), home + "claude/#from-filter");
+    const signIn = { en: "Sign in", ru: "Войдите", kk: "жүйесіне кіріңіз" };
+    const intro = await evaluate(
+      'document.querySelector(".install").innerText.split("/plugin install")[0]',
+    );
+    assert.ok(
+      intro.includes(signIn[lang]),
+      lang + " should explain sign-in before the command with help collapsed",
+    );
     await key("\uE004");
     assert.ok(
       await evaluate('document.activeElement.matches(".help summary")'),
