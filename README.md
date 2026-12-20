@@ -2,6 +2,12 @@
 
 A free UI design plugin by [Aibar Makhat](https://github.com/makhataibar). Designers, analysts and developers can use the same EMF design tokens and patterns from the first requirements draft through visual review.
 
+## Free browser tools
+
+[Explore 31 design tokens](https://makhataibar.github.io/emf-design/en/tokens/) or [try 12 prompts and templates](https://makhataibar.github.io/emf-design/en/prompts/) in English, Russian or Kazakh. No sign-in or plugin is required. Template fields stay on the page. Copy a prompt into your own chat when you are ready.
+
+[Install in Claude Code](https://github.com/makhataibar/emf-design/blob/main/INSTALL.md) · [Watch the ChatGPT preview](https://makhataibar.github.io/emf-design/en/chatgpt/#demo)
+
 **Try a sample task**
 
 > In Studio Alpha, Orchard is a draft and Meadow is complete. Write acceptance tests for a Status filter, including what happens when I clear the selection.

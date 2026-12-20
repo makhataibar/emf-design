@@ -12,6 +12,8 @@ for (const lang of langs)
       "start/",
       "claude/",
       "chatgpt/",
+      "prompts/",
+      "tokens/",
       "docs/",
       "examples/",
     ]) {
@@ -111,6 +113,8 @@ test("all language versions share routes with self canonicals and translated met
       "examples/",
       "claude/",
       "chatgpt/",
+      "prompts/",
+      "tokens/",
     ]) {
       const html = read(lang + "/" + route + "index.html");
       const origin = "https://makhataibar.github.io/emf-design/";
@@ -132,18 +136,13 @@ test("all language versions share routes with self canonicals and translated met
       assert.equal(html.includes('type="search"'), !!route);
       if (!route) assert.equal(html.match(/<table>/g).length, 3);
     }
-  assert.equal(titles.size, 18);
-  assert.equal(descriptions.size, 18);
+  assert.equal(titles.size, 24);
+  assert.equal(descriptions.size, 24);
 });
 test("cross-language search returns each section once with local text and valid targets", async () => {
   const { search } = await import("../dist/emf-design/search.mjs");
   for (const l of langs) {
-    for (const term of [
-      "table radius",
-      "радиус углов",
-      "бұрышының радиусы",
-      "--emf-radius-table",
-    ]) {
+    for (const term of ["table radius", "радиус углов", "бұрышының радиусы"]) {
       const results = search(term, l);
       assert.equal(results[0].href, "docs/#tokens");
       assert.equal(new Set(results.map((r) => r.href)).size, results.length);
@@ -179,5 +178,159 @@ test("each indexed destination exists and has content in every language", async 
         lang + href,
       );
     }
+  }
+});
+
+test("the explorer offers three exact CSS formats for every public token", async () => {
+  const css = readFileSync("skills/designer/references/variables.css", "utf8");
+  const entries = [...css.matchAll(/(--emf-[\w-]+): ([^;]+);/g)];
+  assert.equal(entries.length, 31);
+  const { search } = await import("../dist/emf-design/search.mjs");
+  for (const lang of langs) {
+    const path = lang + "/tokens/index.html";
+    assert.ok(existsSync(join(dir, path)), path);
+    const html = read(path);
+    assert.equal(html.match(/<section [^>]*id="token-[\w-]+"/g)?.length, 31);
+    for (const [declaration, name, value] of entries) {
+      const id = "token-" + name.slice(6);
+      const row = html.split('id="' + id + '"')[1]?.split("</section>")[0];
+      assert.ok(row, id);
+      for (const snippet of [value, `var(${name}, ${value})`, declaration])
+        assert.ok(row.includes(">" + snippet + "</code>"), snippet);
+      assert.equal(search(name, lang)[0]?.href, "tokens/#" + id);
+      for (const css of [declaration, `var(${name}, ${value})`])
+        assert.ok(
+          search(css, lang).some((hit) => hit.href === "tokens/#" + id),
+          css,
+        );
+    }
+  }
+});
+
+test("each skill has a standalone example and a static, editable template", async () => {
+  const { default: index } = await import("../dist/emf-design/index.mjs");
+  for (const lang of langs) {
+    const path = lang + "/prompts/index.html";
+    assert.ok(existsSync(join(dir, path)), path);
+    const html = read(path);
+    assert.equal(html.match(/id="prompt-[\w-]+"/g)?.length, 12);
+    assert.doesNotMatch(html, /<form|type="file"/);
+    for (const skill of [
+      "emf-design",
+      "analyst",
+      "designer",
+      "implement",
+      "tokens",
+      "screenshot",
+    ]) {
+      const key = "prompts/#prompt-" + skill;
+      const example = index[key + "-example"][lang];
+      const template = index[key + "-template"][lang];
+      assert.ok(
+        example.text.length > 60 && !example.text.includes("/emf-design:"),
+        key,
+      );
+      assert.match(template.text, /\[[^\]]+\]/);
+      assert.equal(
+        new Set(Object.values(index[key + "-template"]).map((x) => x.text))
+          .size,
+        3,
+      );
+    }
+  }
+});
+
+test("the tools are discoverable, with stable install and preview paths", () => {
+  for (const lang of langs) {
+    const base = "/emf-design/" + lang + "/";
+    for (const route of ["tokens/", "prompts/"]) {
+      for (const page of [
+        "",
+        "start/",
+        "claude/",
+        "chatgpt/",
+        "docs/",
+        "examples/",
+        "tokens/",
+        "prompts/",
+      ])
+        assert.ok(
+          read(lang + "/" + page + "index.html").includes(
+            'href="' + base + route + '"',
+          ),
+          lang + page + " -> " + route,
+        );
+      const html = read(lang + "/" + route + "index.html");
+      const links = html.match(/<div class="platform-links">(.*?)<\/div>/)?.[1];
+      assert.ok(links?.includes('href="' + base + 'chatgpt/#demo"'));
+      assert.ok(
+        links.includes(
+          'href="https://github.com/makhataibar/emf-design/blob/main/INSTALL.md"',
+        ),
+        "direct stable GitHub guide",
+      );
+      assert.ok(
+        html.includes('href="' + base + 'claude/"'),
+        "localized guide remains in the sidebar",
+      );
+      assert.ok(
+        readFileSync("README.md", "utf8").includes(
+          "https://makhataibar.github.io/emf-design/en/" + route,
+        ),
+      );
+    }
+  }
+});
+
+test("daily checks require real localized tools, not just a generic HTML response", async () => {
+  const { website } = await import("../.github/maintenance/check.mjs");
+  const serve = (broken) => async (url) => {
+    const path = new URL(url).pathname.slice("/emf-design/".length);
+    let body = read(path.endsWith("/") ? path + "index.html" : path);
+    if (path === broken)
+      body = body
+        .replaceAll("token-radius-table", "absent")
+        .replaceAll("prompt-analyst-template", "absent");
+    return new Response(body);
+  };
+  assert.equal(await website(serve()), true);
+  for (const lang of langs)
+    for (const route of ["tokens/", "prompts/"]) {
+      assert.equal(
+        await website(serve(lang + "/" + route)),
+        false,
+        lang + "/" + route,
+      );
+    }
+});
+
+test("the install guide works from the repository and the standalone Claude bundle", () => {
+  for (const file of ["README.md", "claude/README.md"]) {
+    const guide = readFileSync(file, "utf8").match(
+      /\[Install in Claude Code\]\(([^)]+)\)/,
+    )?.[1];
+    assert.equal(
+      guide,
+      "https://github.com/makhataibar/emf-design/blob/main/INSTALL.md",
+      file,
+    );
+  }
+});
+
+test("translated prompt and token searches keep the item and use the reader's language", async () => {
+  const { search } = await import("../dist/emf-design/search.mjs");
+  for (const [query, lang, href, word] of [
+    ["Кесте бұрыштары", "ru", "tokens/#token-radius-table", "таблицы"],
+    ["Фильтра", "en", "prompts/#prompt-analyst-example", "filter"],
+    [
+      "Existing stack",
+      "kk",
+      "prompts/#prompt-implement-template",
+      "Технологиялар",
+    ],
+  ]) {
+    const result = search(query, lang).find((r) => r.href === href);
+    assert.ok(result, query);
+    assert.ok((result.title + " " + result.excerpt).includes(word), word);
   }
 });

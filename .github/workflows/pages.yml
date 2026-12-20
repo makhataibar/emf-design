@@ -37,6 +37,16 @@ jobs:
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:9515/status
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8314/emf-design/
           node site/browser.mjs
+      - name: Save the static preview and screenshots for review
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: emf-website-preview
+          path: |
+            dist/emf-design/
+            dist/review/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name == 'push'
         with:
@@ -74,7 +84,7 @@ jobs:
           check emf-design-1.1.mp4 'ftyp'
           for lang in en ru kk; do
             check "$lang.vtt" 'WEBVTT'
-            for path in '' start/ claude/ chatgpt/ docs/ examples/; do
+            for path in '' start/ claude/ chatgpt/ docs/ examples/ tokens/ prompts/; do
               check "$lang/$path" "<html lang=\"$lang\">"
               case "$path" in
                 '') marker="/$lang/start/" ;;
@@ -83,6 +93,8 @@ jobs:
                 chatgpt/) marker="$lang.vtt" ;;
                 docs/) marker='id="tokens"' ;;
                 examples/) marker='Meadow' ;;
+                tokens/) marker='id="token-radius-table"' ;;
+                prompts/) marker='id="prompt-analyst-template"' ;;
               esac
               grep -Fq "$marker" "$RUNNER_TEMP/resource"
             done
