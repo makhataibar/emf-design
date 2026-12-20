@@ -95,6 +95,11 @@ try {
     await evaluate('document.querySelector("#filter .install-link").focus()');
     await key("\uE007");
     assert.equal(await driver("/url"), home + "claude/#from-filter");
+    await key("\uE004");
+    assert.ok(
+      await evaluate('document.activeElement.matches(".help summary")'),
+      "Entry from an example should start tabbing at setup",
+    );
     const next = { en: "kk", kk: "ru", ru: "en" }[lang];
     const nextHome = root + next + "/";
     const switcher = `nav a[hreflang="${next}"]`;
@@ -153,6 +158,15 @@ try {
       await evaluate(
         'Array.from(document.querySelectorAll("[role=status]")).some(el=>el.textContent)',
       ),
+    );
+    await evaluate('document.querySelector(".command button").focus()');
+    await key("\uE007");
+    assert.equal(
+      await evaluate(
+        'Array.from(document.querySelectorAll("[role=status]")).filter(el=>el.textContent).length',
+      ),
+      1,
+      "Only the current selected command should have a manual copy notice",
     );
     console.log(
       lang,

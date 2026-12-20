@@ -30,6 +30,7 @@ document.addEventListener("keydown", (e) => {
       }
   }
 });
+let activeFeedback;
 for (const button of document.querySelectorAll("[data-copy]")) {
   button.hidden = false;
   const original = button.innerHTML;
@@ -40,12 +41,14 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   button.onclick = async () => {
     const content = button.previousElementSibling;
     clearTimeout(reset);
-    feedback.textContent = "";
+    if (activeFeedback) activeFeedback.textContent = "";
+    activeFeedback = feedback;
     try {
       await navigator.clipboard.writeText(content.textContent);
       button.textContent = $("article").dataset.done;
       reset = setTimeout(() => (button.innerHTML = original), 1500);
     } catch {
+      if (activeFeedback !== feedback) return;
       button.innerHTML = original;
       getSelection().selectAllChildren(content);
       feedback.textContent = $("article").dataset.manual;

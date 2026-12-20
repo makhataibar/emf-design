@@ -285,14 +285,14 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
       edit +
       `<a class="more" href="${url}docs/#flow">${t.flow} →</a>`,
   );
-  // Register only the destinations that generated an installation link.
-  const resume = `<div hidden class="origins">${origins.join("")}</div>
-    <a class="cta resume" data-return href="${url}examples/">${t.work} ${icon("arrow")}</a>`;
+  // Fragment targets set the starting point for Tab. Keep them before setup.
+  const targets = `<div hidden class="origins">${origins.join("")}</div>`;
+  const resume = `<a class="cta resume" data-return href="${url}examples/">${t.work} ${icon("arrow")}</a>`;
   page(
     "claude/",
     t.claude,
     t.install,
-    section("claude/", t.claude, guide) + resume,
+    targets + section("claude/", t.claude, guide) + resume,
   );
 }
 write("index.mjs", "export default " + JSON.stringify(index));
