@@ -150,7 +150,8 @@ function* blocks(css) {
       if (
         ch === "(" &&
         css.slice(i - 3, i).toLowerCase() === "url" &&
-        !/[\w\u0080-\uffff-]/.test(css[i - 4] || "")
+        // Hash tokens and at-keywords such as #url and @url are not functions.
+        !/[#@\w\u0080-\uffff-]/.test(css[i - 4] || "")
       ) {
         let start = i + 1;
         while (/[ \t\r\n\f]/.test(css[start])) start++;

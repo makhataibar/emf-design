@@ -296,3 +296,12 @@ test("comment delimiters in unquoted URL tokens cannot merge component rules", (
     );
   }
 });
+
+test("hash and at-keyword tokens before parentheses cannot expose commented CSS", () => {
+  for (const prefix of ["#", "@"]) {
+    const css = `table{--x:${prefix}url(/*);border-radius:12px;}*/);border-radius:16px}`;
+    const rules = inspect(css);
+    assert.equal(applyFixes(css, rules, all(rules)), css);
+    assert.deepEqual(states(rules), ["unchecked", "match"]);
+  }
+});
