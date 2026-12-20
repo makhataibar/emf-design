@@ -252,6 +252,13 @@ try {
     const keyboardFocus = await evaluate("document.activeElement.id");
 
     await driver("/url", { url: home + "prompts/" });
+    assert.equal(
+      await evaluate(
+        'getComputedStyle(document.querySelector(".prompt-pair .expected")).display',
+      ),
+      "block",
+      "Example results should stay in paragraph flow",
+    );
     await field("#prompt-analyst-template input", "Unsaved");
     await click(`nav a[hreflang="${lang}"]`);
     assert.equal(keyboardFocus, "token-color-success");

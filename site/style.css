@@ -925,7 +925,7 @@ video {
   padding: var(--u) calc(1.5 * var(--u));
   flex: none;
 }
-.expected {
+.install .expected {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -933,7 +933,7 @@ video {
   padding-block: var(--u);
   font-weight: 600;
 }
-.expected code {
+.install .expected code {
   padding: var(--u);
   border-radius: var(--emf-radius-md);
   background: var(--gray);

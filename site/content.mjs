@@ -42,7 +42,7 @@ export const copy = {
   verifyInstall:
     "Check the installation|Проверьте установку|Орнатылғанын тексеріңіз",
   verifyHelp:
-    "Open <code>/plugin</code> and check that EMF Design is enabled under Installed. Then try this prompt.|Откройте <code>/plugin</code> и убедитесь, что EMF Design включён на вкладке Installed. Затем отправьте запрос.|<code>/plugin</code> пәрменін енгізіп, Installed қойындысында EMF Design қосулы екенін тексеріңіз. Содан кейін мына сұрауды жіберіңіз.",
+    "Open <code>/plugin</code> and check that EMF Design {version} is enabled under Installed. Then try this prompt.|Откройте <code>/plugin</code> и убедитесь, что EMF Design {version} включён на вкладке Installed. Затем отправьте запрос.|<code>/plugin</code> пәрменін енгізіп, Installed қойындысында EMF Design {version} қосулы екенін тексеріңіз. Содан кейін мына сұрауды жіберіңіз.",
   lookFor:
     "Look for this value in the reply|Найдите в ответе это значение|Жауаптан мына мәнді табыңыз",
   trouble:

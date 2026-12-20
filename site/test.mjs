@@ -203,7 +203,12 @@ test("each localized install guide offers one stable command, two independent fa
       html,
       /<details[^>]*>\s*<summary>[^<]+[\s\S]*?\/plugin marketplace add [^<]+<\/code>[\s\S]*?\/plugin install emf-design@emf-design<\/code>[\s\S]*?<\/details>/,
     );
-    assert.ok(html.includes("<code>/plugin</code>"));
+    const step = html.split("<h2><span>2</span>")[1].split("</p>")[0];
+    assert.ok(step.includes("<code>/plugin</code>"));
+    assert.ok(
+      step.includes("EMF Design " + tag.slice("claude-v".length)),
+      lang + " must identify the pinned version in the verification step",
+    );
     assert.ok(html.includes("--emf-radius-table: 16px;"));
     assert.ok(html.includes("/reload-plugins"));
     assert.match(commands[3], /^\/emf-design:tokens .+\?$/);

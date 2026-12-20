@@ -226,7 +226,7 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
     ${command(quick)}
     ${help(t.fallback, `<p>${t.add}</p>${command(add)}<p>${t.finish}</p>${command(install)}`)}
     <h2><span>2</span>${t.verifyInstall}</h2>
-    <p>${t.verifyHelp}</p>
+    <p>${t.verifyHelp.replace("{version}", version)}</p>
     ${command("/emf-design:tokens " + tokenPrompt)}
     <div class="expected">${t.lookFor}<code>${tokenAnswer}</code></div>
     ${help(t.trouble, `<p>${t.retry}</p><a href="${repo}/blob/main/INSTALL.md">${t.guide} ↗</a>`)}
