@@ -190,7 +190,7 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
   );
   for (const [route, title, , desc, render] of tools) {
     const intro = section(route, title, `<h1>${title}</h1><p>${desc}</p>`);
-    const links = `<div class="platform-links"><a href="${url}claude/">${t.claude} →</a><a href="${url}chatgpt/#demo">${t.chatgpt} →</a></div>`;
+    const links = `<div class="platform-links"><a href="${repo}/blob/main/INSTALL.md">${t.claude} ↗</a><a href="${url}chatgpt/#demo">${t.chatgpt} →</a></div>`;
     page(route, title, desc, intro + links + render({ t, tr, section }));
   }
   const tokenPrompt = tr(skills.find(([id]) => id === "tokens")[1]);

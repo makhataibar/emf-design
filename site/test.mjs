@@ -261,8 +261,18 @@ test("the tools are discoverable, with stable install and preview paths", () => 
           lang + page + " -> " + route,
         );
       const html = read(lang + "/" + route + "index.html");
-      assert.ok(html.includes('href="' + base + 'chatgpt/#demo"'));
-      assert.ok(html.includes('href="' + base + 'claude/"'));
+      const links = html.match(/<div class="platform-links">(.*?)<\/div>/)?.[1];
+      assert.ok(links?.includes('href="' + base + 'chatgpt/#demo"'));
+      assert.ok(
+        links.includes(
+          'href="https://github.com/makhataibar/emf-design/blob/main/INSTALL.md"',
+        ),
+        "direct stable GitHub guide",
+      );
+      assert.ok(
+        html.includes('href="' + base + 'claude/"'),
+        "localized guide remains in the sidebar",
+      );
       assert.ok(
         readFileSync("README.md", "utf8").includes(
           "https://makhataibar.github.io/emf-design/en/" + route,

@@ -151,6 +151,34 @@ try {
         "document.activeElement.matches('#token-color-primary:not([hidden])')",
       ),
     );
+    await field("#token-filter", "16px");
+    await click(".toggle");
+    await field("#links input", "--emf-color-success");
+    await key("\uE007");
+    await driver("/element", {
+      using: "css selector",
+      value: "#token-color-success:not([hidden])",
+    });
+    const keyboardFocus = await evaluate("document.activeElement.id");
+
+    await driver("/url", { url: home + "prompts/" });
+    await field("#prompt-analyst-template input", "Unsaved");
+    await click(`nav a[hreflang="${lang}"]`);
+    assert.equal(keyboardFocus, "token-color-success");
+    const analystInput =
+      'document.querySelector("#prompt-analyst-template input").value';
+    assert.equal(await evaluate(analystInput), "Unsaved");
+    await exec("window.confirm=()=>true");
+    const targetLang = lang === "en" ? "ru" : "en";
+    await click(`nav a[hreflang="${targetLang}"]`);
+    assert.equal(await driver("/url"), root + targetLang + "/prompts/");
+    await driver("/back", {});
+    assert.equal(await evaluate(analystInput), "");
+    assert.ok(
+      await evaluate(
+        'document.querySelector("#prompt-analyst-template .live").hidden',
+      ),
+    );
     await driver("/url", { url: home + "prompts/#prompt-analyst-template" });
     const edit = "#prompt-analyst-template";
     const before = await text(edit + " [data-original]");

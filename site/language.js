@@ -23,17 +23,33 @@ if (document.documentElement.dataset.root) {
     update();
     addEventListener("hashchange", update);
     link.addEventListener("click", (event) => {
-      const warning = document.querySelector("[data-discard]");
-      if (
-        warning &&
-        link.pathname !== location.pathname &&
-        [...document.querySelectorAll(".editor input")].some(
-          (field) => field.value,
-        ) &&
-        !window.confirm(warning.dataset.discard)
-      ) {
-        event.preventDefault();
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
         return;
+      if (link.pathname === location.pathname) {
+        event.preventDefault();
+        const menu = link.closest("details");
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      } else {
+        const warning = document.querySelector("[data-discard]");
+        const fields = [...document.querySelectorAll(".editor input")];
+        if (warning && fields.some((field) => field.value)) {
+          if (!window.confirm(warning.dataset.discard)) {
+            event.preventDefault();
+            return;
+          }
+          // Clear the old preview before the browser caches it for Back.
+          addEventListener(
+            "pagehide",
+            () => {
+              for (const field of fields) {
+                field.value = "";
+                field.dispatchEvent(new Event("input", { bubbles: true }));
+              }
+            },
+            { once: true },
+          );
+        }
       }
       try {
         localStorage.setItem("emf-design.lang", link.hreflang);

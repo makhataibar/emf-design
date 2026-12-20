@@ -106,8 +106,8 @@ function enableExplorer(search) {
     }
     $("#no-tokens").hidden = groups.some((group) => !group.hidden);
   }
-  function reveal() {
-    const row = document.getElementById(location.hash.slice(1));
+  function reveal(hash) {
+    const row = document.getElementById(hash.slice(1));
     if (!row?.closest(".token-grid")) return;
     if (row.hidden) {
       filter.value = "";
@@ -120,14 +120,9 @@ function enableExplorer(search) {
   filter.oninput = apply;
   showFormat();
   apply();
-  reveal();
-  addEventListener("hashchange", reveal);
-  // Selecting the same hash a second time does not fire hashchange.
-  $("#links").addEventListener("click", (event) => {
-    const link = event.target.closest("a");
-    if (link?.hash === location.hash && link.pathname === location.pathname)
-      reveal();
-  });
+  reveal(location.hash);
+  addEventListener("hashchange", () => reveal(location.hash));
+  return reveal;
 }
 if (toggle) {
   const current = () => {
@@ -141,15 +136,18 @@ if (toggle) {
   };
   addEventListener("hashchange", current);
   current();
+  const { search } = await import("./search.mjs");
+  const reveal = $("#token-filter") ? enableExplorer(search) : null;
   $("#links").addEventListener("click", (e) => {
     const a = e.target.closest("a");
     if (!a) return;
     expand(toggle, false);
-    if (a.pathname === location.pathname && a.hash)
+    if (a.pathname === location.pathname && a.hash) {
+      // A hidden result cannot receive keyboard focus, even on a repeated hash.
+      reveal?.(a.hash);
       document.getElementById(a.hash.slice(1))?.focus();
+    }
   });
-  const { search } = await import("./search.mjs");
-  if ($("#token-filter")) enableExplorer(search);
   const input = $("#links input[type=search]"),
     results = $("#results");
   input.parentElement.hidden = false;
