@@ -78,7 +78,110 @@ try {
     await key("\uE015"); // ArrowDown
     await key("\uE007");
     assert.equal(await driver("/url"), home + "docs/#tokens");
-    console.log(lang, "mobile, keyboard and search passed");
+    // Follow a task link using the keyboard, then switch languages during setup.
+    await driver("/url", { url: home + "examples/#filter" });
+    await evaluate('document.querySelector("#filter .install-link").focus()');
+    await key("\uE007");
+    assert.equal(await driver("/url"), home + "claude/#from-filter");
+    const terminal = { en: "terminal", ru: "терминал", kk: "терминал" };
+    const intro = await evaluate(
+      'document.querySelector(".install").innerText.split("claude plugin install")[0]',
+    );
+    assert.ok(
+      intro.toLowerCase().includes(terminal[lang]) && intro.includes("2.1.292"),
+      lang + " should explain the terminal and shortcut version before the command with help collapsed",
+    );
+    await key("\uE004");
+    assert.ok(
+      await evaluate('document.activeElement.matches(".help summary")'),
+      "Entry from an example should start tabbing at setup",
+    );
+    const next = { en: "kk", kk: "ru", ru: "en" }[lang];
+    const nextHome = root + next + "/";
+    const switcher = `nav a[hreflang="${next}"]`;
+    assert.equal(
+      await evaluate(`document.querySelector('${switcher}').href`),
+      nextHome + "claude/#from-filter",
+    );
+    await driver("/url", { url: nextHome + "claude/#from-filter" });
+    assert.equal(
+      await evaluate('document.querySelector("[data-return]").href'),
+      nextHome + "examples/#filter",
+    );
+    await evaluate('document.querySelector("[data-return]").focus()');
+    await key("\uE007");
+    assert.equal(await driver("/url"), nextHome + "examples/#filter");
+
+    for (const [route, selector, id] of [
+      ["", ".hero .install-link", "home"],
+      ["docs/#tokens", "#tokens .install-link", "tokens"],
+      ["examples/#filter", "#filter .install-link", "filter"],
+    ]) {
+      await driver("/url", { url: home + route });
+      await evaluate('document.querySelector("' + selector + '").click()');
+      assert.equal(await driver("/url"), home + "claude/#from-" + id);
+      assert.equal(await evaluate('document.querySelector("[data-return]").href'), home + route);
+      await evaluate('document.querySelector("[data-return]").click()');
+      assert.equal(await driver("/url"), home + route);
+    }
+
+    // Unknown fragments must never become arbitrary return URLs.
+    await driver("/url", { url: home + "claude/#from-//example.org" });
+    assert.equal(
+      await evaluate('document.querySelector("[data-return]").href'),
+      home + "examples/",
+    );
+    await evaluate('document.querySelectorAll(".help summary")[1].focus()');
+    await key("\uE007");
+    assert.equal(
+      await evaluate(
+        'document.querySelectorAll(".help[open] .command").length',
+      ),
+      2,
+    );
+    assert.ok(
+      await evaluate("document.documentElement.scrollWidth <= innerWidth"),
+    );
+    // Stub the clipboard so the runner can exercise both paths without OS access.
+    await evaluate(
+      'Object.defineProperty(navigator, "clipboard", {value:{writeText: async text => {window.copied = text}}}) && true',
+    );
+    for (let i = 0; i < 4; i++) {
+      const box = `document.querySelectorAll(".command")[${i}]`;
+      await evaluate(`${box}.querySelector("button").focus()`);
+      await key("\uE007");
+      assert.equal(
+        await evaluate("window.copied"),
+        await evaluate(`${box}.querySelector("code").textContent`),
+      );
+    }
+    await evaluate(
+      '(navigator.clipboard.writeText = async () => {throw Error("Denied")}, true)',
+    );
+    await key("\uE007");
+    assert.equal(
+      await evaluate("getSelection().toString()"),
+      await evaluate("window.copied"),
+    );
+    assert.ok(
+      await evaluate(
+        'Array.from(document.querySelectorAll("[role=status]")).some(el=>el.textContent)',
+      ),
+    );
+    await evaluate('document.querySelector(".command button").focus()');
+    await key("\uE007");
+    assert.equal(
+      await evaluate(
+        'Array.from(document.querySelectorAll("[role=status]")).filter(el=>el.textContent).length',
+      ),
+      1,
+      "Only the current selected command should have a manual copy notice",
+    );
+    console.log(
+      lang,
+      "mobile, keyboard, search, task return and clipboard passed",
+    );
+
     await driver("/url", { url: home + "tokens/" });
     const exec = (script, ...args) => driver("/execute/sync", { script, args });
     const field = (selector, value) =>
@@ -162,6 +265,13 @@ try {
     const keyboardFocus = await evaluate("document.activeElement.id");
 
     await driver("/url", { url: home + "prompts/" });
+    assert.equal(
+      await evaluate(
+        'getComputedStyle(document.querySelector(".prompt-pair .expected")).display',
+      ),
+      "block",
+      "Example results should stay in paragraph flow",
+    );
     await field("#prompt-analyst-template input", "Unsaved");
     await click(`nav a[hreflang="${lang}"]`);
     assert.equal(keyboardFocus, "token-color-success");
@@ -315,7 +425,7 @@ try {
           await evaluate("document.documentElement.scrollWidth <= innerWidth"),
           url + " at " + width,
         );
-        if (["", "tokens", "prompts"].includes(page)) {
+        if (["", "tokens", "prompts", "claude"].includes(page)) {
           if (page)
             await driver("/element", {
               using: "css selector",

@@ -15,9 +15,24 @@ const base = "/emf-design/";
 const repo = "https://github.com/makhataibar/emf-design";
 const languages = { en: "English", ru: "Русский", kk: "Қазақша" };
 const entries = Object.entries(languages);
-const install = readFileSync("INSTALL.md", "utf8").match(
-  /```text\n(\/plugin marketplace add makhataibar\/emf-design#claude-v[\d.]+\n\/plugin install emf-design@emf-design)\n```/,
-)[1];
+// Use only the reviewed, single-command shell blocks from the GitHub guide.
+const instructions = readFileSync("INSTALL.md", "utf8");
+const [quick, add, install, list, enable] = [
+  ...instructions.matchAll(/```sh\n([^\n]+)\n```/g),
+].map((match) => match[1]);
+const source = quick?.match(
+  /^claude plugin install emf-design --marketplace (makhataibar\/emf-design#claude-v\d+\.\d+\.\d+)$/,
+)?.[1];
+if (
+  !source ||
+  add !== "claude plugin marketplace add " + source ||
+  install !== "claude plugin install emf-design@emf-design" ||
+  list !== "claude plugin list" ||
+  enable !== "claude plugin enable emf-design@emf-design"
+)
+  throw Error("Check the terminal commands and release tags in INSTALL.md");
+const tag = source.split("#")[1];
+const version = tag.slice("claude-v".length);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 for (const file of [
@@ -71,7 +86,12 @@ for (const [i, [lang]] of entries.entries()) {
     ["tokens/", t.explorer, "tokens", t.tokenDesc, explorer],
     ["prompts/", t.library, "analyst", t.promptDesc, library],
   ];
-  const home = `<main class="wrap"><section class="hero"><div><h1>${t.title}<br><em>${t.line}</em></h1><p>${t.intro}</p><div class="actions"><a class="cta button" href="${url}start/">${t.start} ${icon("arrow")}</a><a href="${url}chatgpt/#demo">${icon("play")}${t.demo}</a></div></div>
+  const origins = [];
+  function installLink(id, path, label) {
+    origins.push(`<a id="from-${id}" href="${url}${path}">${label}</a>`);
+    return `<a class="install-link" href="${url}claude/#from-${id}">${t.installLink} ${icon("arrow")}</a>`;
+  }
+  const home = `<main class="wrap"><section class="hero"><div><h1>${t.title}<br><em>${t.line}</em></h1><p>${t.intro}</p><div class="actions"><a class="cta button" href="${url}start/">${t.start} ${icon("arrow")}</a><a href="${url}chatgpt/#demo">${icon("play")}${t.demo}</a></div>${installLink("home", "", t.home)}</div>
  <div class="dots scene"><div class="ask"><span>✦</span>${t.ask}</div><div class="sheet"><div class="studio"><b>Studio Alpha</b>${t.projects}</div><div class="filter"><span>${t.status} · ${t.complete} ${icon("down")}</span>${t.clear}</div>${table(false, true)}</div></div></section>
  <section class="free-tools"><h2>${t.free}</h2><div class="choices">${tools.map(([href, title, key, desc]) => `<a class="card" href="${url}${href}"><b>${icon(key)} ${title} →</b>${desc}</a>`).join("")}</div></section>
  <section class="compare"><div><h3>${t.before}</h3>${table(true)}</div>${icon("arrow")}<div><h3>${t.after}</h3>${table()}</div>
@@ -128,10 +148,13 @@ for (const [i, [lang]] of entries.entries()) {
       title,
       text: text.startsWith(title + " ") ? text.slice(title.length + 1) : text,
     };
-    const fragment = href.split("#")[1];
-    return fragment
-      ? `<section tabindex="-1" id="${fragment}">${html}</section>`
-      : html;
+    const [route, fragment] = href.split("#");
+    if (!fragment) return html;
+    const link =
+      route === "docs/" || route === "examples/"
+        ? installLink(fragment, href, title)
+        : "";
+    return `<section tabindex="-1" id="${fragment}">${html}${link}</section>`;
   }
   function page(route, title, desc, body) {
     const path = lang + "/" + route;
@@ -195,18 +218,27 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
   }
   const tokenPrompt = tr(skills.find(([id]) => id === "tokens")[1]);
   const tokenAnswer = "--emf-radius-table: 16px;";
-  page(
-    "claude/",
-    t.claude,
-    t.install,
-    section(
-      "claude/",
-      t.claude,
-      `<h1>${t.claude}</h1><p>${t.install}</p><p>${t.commands}</p><pre>${install}</pre><p>${t.restart}</p>
- ${box(t.prompt, "/emf-design:tokens " + tokenPrompt)}${box(t.expected, tokenAnswer, true)}
- <a class="more" href="${repo}/blob/main/INSTALL.md">${t.guide} ↗</a>`,
-    ) + examples,
-  );
+  function command(value) {
+    return `<div class="box command"><code>${value}</code><button data-copy hidden aria-label="${t.copy} — ${value}">${icon("copy")}${t.copy}</button></div>`;
+  }
+  function help(label, content) {
+    return `<details class="help"><summary>${label}${icon("down")}</summary>${content}</details>`;
+  }
+  const guide = `<div class="install">
+    <h1>${t.claude}</h1>
+    <p>${t.install}</p>
+    ${help(t.setup, `<p>${t.setupHelp}</p><a href="https://code.claude.com/docs/en/quickstart">${t.quickstart} ↗</a>`)}
+    <h2><span>1</span>${t.quick}</h2>
+    <a class="source" href="${repo}/tree/${tag}/claude">makhataibar/emf-design · v${version} ↗</a>
+    <p>${t.reviewSource}</p>
+    <p>${t.run}</p>
+    ${command(quick)}
+    ${help(t.fallback, `<p>${t.add}</p>${command(add)}<p>${t.finish}</p>${command(install)}`)}
+    <h2><span>2</span>${t.verifyInstall}</h2>
+    ${command(list)}
+    <p>${t.verifyHelp.replace("{version}", version)}</p>
+    ${help(t.trouble, `<p>${t.retry}</p><code>${enable}</code><p><a href="${repo}/blob/main/INSTALL.md">${t.guide} ↗</a></p>`)}
+  </div>`;
   page(
     "chatgpt/",
     t.chatgpt,
@@ -285,6 +317,15 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
       filter +
       edit +
       `<a class="more" href="${url}docs/#flow">${t.flow} →</a>`,
+  );
+  // Fragment targets set the starting point for Tab. Keep them before setup.
+  const targets = `<div hidden class="origins">${origins.join("")}</div>`;
+  const resume = `<a class="cta resume" data-return href="${url}examples/">${t.work} ${icon("arrow")}</a>`;
+  page(
+    "claude/",
+    t.claude,
+    t.install,
+    targets + section("claude/", t.claude, guide) + resume,
   );
 }
 write("index.mjs", "export default " + JSON.stringify(index));
