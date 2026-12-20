@@ -89,7 +89,11 @@ jobs:
               case "$path" in
                 '') marker="/$lang/start/" ;;
                 start/) marker="/$lang/claude/" ;;
-                claude/) marker='/plugin install' ;;
+                claude/)
+                  grep -Fq 'claude plugin install emf-design --marketplace makhataibar/emf-design#claude-v' "$RUNNER_TEMP/resource"
+                  grep -Fq 'claude plugin marketplace add makhataibar/emf-design#claude-v' "$RUNNER_TEMP/resource"
+                  grep -Fq 'claude plugin install emf-design@emf-design' "$RUNNER_TEMP/resource"
+                  marker='claude plugin list' ;;
                 chatgpt/) marker="$lang.vtt" ;;
                 docs/) marker='id="tokens"' ;;
                 examples/) marker='Meadow' ;;

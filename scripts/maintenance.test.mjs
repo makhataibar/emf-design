@@ -65,13 +65,23 @@ test('an unknown protection state cannot be marked healthy', () => {
 });
 test('repair is idempotent and restricted to known local references', () => {
   const sample = {
-    'INSTALL.md':
-      '[Support](support.md)\n/plugin marketplace add makhataibar/emf-design#claude-v1.0.0\n[other](https://example.com/x)',
+    'INSTALL.md': [
+      '[Support](support.md)',
+      'EMF Design `1.0.0` · [GitHub marketplace](https://github.com/makhataibar/emf-design/releases/tag/claude-v1.0.0)',
+      'claude plugin install emf-design --marketplace makhataibar/emf-design#claude-v1.0.0',
+      'claude plugin marketplace add makhataibar/emf-design#claude-v1.0.0',
+      'claude plugin marketplace add other/repo#claude-v1.0.0',
+      '[other](https://example.com/x)',
+    ].join('\n'),
     'SUPPORT.md': 'Support',
   };
   const changes = repair(sample, '1.0.1');
   assert.match(changes['INSTALL.md'], /\(SUPPORT.md\)/);
-  assert.match(changes['INSTALL.md'], /#claude-v1.0.1/);
+  const guide = changes['INSTALL.md'];
+  assert.equal(guide.match(/makhataibar\/emf-design#claude-v1\.0\.1$/gm)?.length, 2);
+  assert.ok(guide.includes('EMF Design `1.0.1`'));
+  assert.ok(guide.includes('releases/tag/claude-v1.0.1)'));
+  assert.ok(guide.includes('other/repo#claude-v1.0.0'));
   assert.match(changes['INSTALL.md'], /example.com\/x/);
   assert.deepEqual(repair({ ...sample, ...changes }, '1.0.1'), {});
 });

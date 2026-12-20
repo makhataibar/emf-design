@@ -35,13 +35,6 @@ for (const lang of langs)
       (d) => d.isDirectory(),
     ))
       assert.ok(docs.includes('id="' + skill.name + '"'), skill.name);
-    assert.ok(
-      read(lang + "/claude/index.html").includes(
-        readFileSync("INSTALL.md", "utf8")
-          .split("```text\n")[1]
-          .split("\n```")[0],
-      ),
-    );
     const video = read(lang + "/chatgpt/index.html");
     assert.ok(video.includes('srclang="' + lang + '" default'));
     assert.equal(video.match(/<track /g).length, 3);
@@ -153,7 +146,7 @@ test("cross-language search returns each section once with local text and valid 
     }
     for (const [term, target] of [
       ["Orchard East", "examples/#edit"],
-      ["/plugin marketplace add", "claude/"],
+      ["claude plugin marketplace add", "claude/"],
       ["checkboxes", "examples/#filter"],
       ["border-radius: var", "docs/#tokens"],
     ]) {
@@ -177,6 +170,99 @@ test("each indexed destination exists and has content in every language", async 
         translations[lang].title && translations[lang].text,
         lang + href,
       );
+    }
+  }
+});
+
+test("each localized install guide offers one stable command, two independent fallback commands and a self-check", () => {
+  const { version } = JSON.parse(readFileSync("claude/.claude-plugin/plugin.json"));
+  const tag = "claude-v" + version;
+  const source = "makhataibar/emf-design#" + tag;
+  const quick = "claude plugin install emf-design --marketplace " + source;
+  const expected = [
+    quick,
+    "claude plugin marketplace add " + source,
+    "claude plugin install emf-design@emf-design",
+    "claude plugin list",
+  ];
+  const guide = readFileSync("INSTALL.md", "utf8");
+  for (const cmd of expected) assert.ok(guide.split("\n").includes(cmd), cmd);
+  assert.ok(guide.includes("2.1.292"));
+  for (const lang of langs) {
+    const html = read(lang + "/claude/index.html");
+    const commands = Array.from(
+      html.matchAll(/<code>([^<]+)<\/code><button data-copy/g),
+      (m) => m[1],
+    );
+    assert.deepEqual(commands, expected);
+    for (const cmd of expected)
+      assert.ok(
+        html.split('data-copy hidden aria-label="').some(
+          (label) => label.split('"')[0].endsWith(" — " + cmd),
+        ),
+        cmd,
+      );
+
+    const sourceLink =
+      'href="https://github.com/makhataibar/emf-design/tree/' +
+      tag +
+      '/claude"';
+    assert.ok(
+      html.includes(sourceLink) &&
+        html.indexOf(sourceLink) < html.indexOf(quick),
+    );
+    assert.ok(html.includes("https://code.claude.com/docs/en/quickstart"));
+    const fallback = html.match(/<details class="help">[^]*?<\/details>/g)[1];
+    assert.ok(fallback.includes(expected[1]) && fallback.includes(expected[2]));
+    const setup = html.split(quick)[0];
+    assert.ok(setup.includes("2.1.292"));
+    const step = html.split("<h2><span>2</span>")[1];
+    assert.ok(step.includes("EMF Design " + version));
+    assert.ok(step.includes("emf-design@emf-design"));
+    assert.ok(step.includes("claude plugin enable emf-design@emf-design"));
+    assert.doesNotMatch(html, /\/plugin |\/emf-design:tokens|\/reload-plugins|2\.1\.275/);
+    assert.ok(!read(lang + "/chatgpt/index.html").includes(quick));
+  }
+});
+
+test("every install link maps to the matching local task and keeps the platform selector", () => {
+  for (const lang of langs) {
+    const base = "/emf-design/" + lang + "/";
+    const guide = read(lang + "/claude/index.html");
+    const home = read(lang + "/index.html");
+    assert.ok(home.includes('href="' + base + 'start/"'));
+    assert.ok(guide.includes('data-return href="' + base + 'examples/"'));
+    for (const [route, ids] of [
+      ["", ["home"]],
+      [
+        "docs/",
+        [
+          "tokens",
+          "designer",
+          "emf-design",
+          "analyst",
+          "implement",
+          "screenshot",
+          "flow",
+          "roles",
+          "skills",
+        ],
+      ],
+      ["examples/", ["filter", "edit"]],
+    ]) {
+      const page = read(lang + "/" + route + "index.html");
+      for (const id of ids) {
+        const target = base + route + (route ? "#" + id : "");
+        const path = base + "claude/#from-" + id;
+        const part = route
+          ? page.split('id="' + id + '">')[1].split("</section>")[0]
+          : page;
+        assert.ok(part.includes('href="' + path + '"'), path);
+        assert.ok(
+          guide.includes('id="from-' + id + '" href="' + target + '"'),
+          target,
+        );
+      }
     }
   }
 });
@@ -261,6 +347,10 @@ test("the tools are discoverable, with stable install and preview paths", () => 
           lang + page + " -> " + route,
         );
       const html = read(lang + "/" + route + "index.html");
+      assert.ok(
+        !html.includes('class="install-link"'),
+        route + " should not repeat install links on each token or prompt",
+      );
       const links = html.match(/<div class="platform-links">(.*?)<\/div>/)?.[1];
       assert.ok(links?.includes('href="' + base + 'chatgpt/#demo"'));
       assert.ok(

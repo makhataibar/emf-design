@@ -54,10 +54,16 @@ export function repair(files, version) {
         : raw;
     });
     if (file === 'INSTALL.md')
-      next = next.replace(
-        /^(\/plugin marketplace add makhataibar\/emf-design#claude-v)\d+\.\d+\.\d+$/m,
-        (_, prefix) => prefix + version,
-      );
+      next = next
+        .replace(
+          /^(claude plugin (?:marketplace add|install emf-design --marketplace) makhataibar\/emf-design#claude-v)\d+\.\d+\.\d+$/gm,
+          (_, prefix) => prefix + version,
+        )
+        .replace(/^EMF Design `\d+\.\d+\.\d+`/m, 'EMF Design `' + version + '`')
+        .replace(
+          /(\[GitHub marketplace\]\(https:\/\/github\.com\/makhataibar\/emf-design\/releases\/tag\/claude-v)\d+\.\d+\.\d+\)/g,
+          (_, prefix) => prefix + version + ')',
+        );
     if (next !== files[file]) {
       changes[file] = next;
       if (files['claude/' + file] === files[file])

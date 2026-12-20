@@ -117,7 +117,7 @@ nav {
   gap: var(--pad);
   font-size: 0.95rem;
 }
-details {
+nav details {
   margin-left: auto;
   position: relative;
   gap: var(--u);
@@ -133,7 +133,7 @@ summary::-webkit-details-marker {
 summary svg:last-child {
   width: 1em;
 }
-details div {
+nav details div {
   position: absolute;
   right: 0;
   z-index: 2;
@@ -145,10 +145,10 @@ details div {
   box-shadow: var(--shadow);
   padding: var(--u);
 }
-details a {
+nav details a {
   padding: var(--u) var(--pad);
 }
-details [aria-current] {
+nav details [aria-current] {
   color: var(--blue);
   background: var(--sky);
 }
@@ -587,11 +587,11 @@ article p {
     gap: calc(2 * var(--u));
     padding: var(--pad) 0;
   }
-  details div {
+  nav details div {
     left: 0;
     right: auto;
   }
-  details {
+  nav details {
     margin: 0;
     justify-self: start;
   }
@@ -864,6 +864,81 @@ video {
   article section:not(:first-child) {
     padding-block: var(--pad);
   }
+}
+
+.install h2 {
+  display: flex;
+  align-items: center;
+  gap: calc(1.5 * var(--u));
+  margin: calc(4 * var(--u)) 0 calc(2 * var(--u));
+}
+.install h2 span {
+  display: grid;
+  place-items: center;
+  width: calc(4 * var(--u));
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  color: var(--white);
+  background: var(--blue);
+  font-size: 1rem;
+}
+.install p {
+  margin-block: var(--u) calc(2 * var(--u));
+}
+.help {
+  border-block-end: var(--line);
+  padding-block: var(--u);
+}
+.help summary {
+  min-height: calc(5 * var(--u));
+  justify-content: space-between;
+  list-style: none;
+}
+.help[open] summary svg {
+  transform: rotate(180deg);
+}
+.help[open] {
+  padding-bottom: var(--pad);
+}
+.help summary:hover,
+.install a {
+  color: var(--blue);
+}
+.source {
+  font-size: 0.94rem;
+}
+.install .command {
+  margin-bottom: var(--u);
+  gap: calc(2 * var(--u));
+  padding: var(--u) calc(2 * var(--u));
+}
+.command code {
+  color: var(--navy);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  min-width: 0;
+}
+.command button {
+  background: var(--white);
+  border: var(--line);
+  border-radius: var(--u);
+  padding: var(--u) calc(1.5 * var(--u));
+  flex: none;
+}
+@media (max-width: 68em) {
+  .command button {
+    margin-inline-start: auto;
+  }
+}
+.install-link {
+  color: var(--blue);
+  font-size: 0.95rem;
+  min-height: calc(5 * var(--u));
+}
+.hero .install-link,
+.resume {
+  margin-top: var(--pad);
 }
 
 /* Free tools */

@@ -63,6 +63,14 @@ test('stable marketplace installs only the dedicated Claude package', () => {
   assert.equal(catalog.plugins[0].name, plugin.name);
   assert.equal(catalog.plugins[0].version, plugin.version);
   const guide = readFileSync('INSTALL.md','utf8');
-  assert.ok(guide.includes('/plugin marketplace add makhataibar/emf-design#claude-v'+plugin.version));
-  assert.ok(guide.includes('/plugin install '+plugin.name+'@'+catalog.name));
+  const source = 'makhataibar/emf-design#claude-v'+plugin.version;
+  const id = plugin.name+'@'+catalog.name;
+  assert.deepEqual(guide.match(/^claude plugin .+$/gm).slice(0,4), [
+    'claude plugin install '+plugin.name+' --marketplace '+source,
+    'claude plugin marketplace add '+source,
+    'claude plugin install '+id,
+    'claude plugin list',
+  ]);
+  assert.ok(guide.includes('EMF Design `'+plugin.version+'`'));
+  assert.doesNotMatch(guide, /\/(?:plugin |emf-design:tokens|reload-plugins)/);
 });
