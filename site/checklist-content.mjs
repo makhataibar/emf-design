@@ -114,6 +114,8 @@ export const runLabels = {
   name: "Run name|Название проверки|Тексеру атауы",
   save: "Save on this device|Сохранить на устройстве|Осы құрылғыда сақтау",
   saved: "Saved in this browser|Сохранено в браузере|Браузерде сақталды",
+  conflict:
+    "Another tab changed or deleted this run. Your draft is still here. Export your report before leaving.|В другой вкладке эту проверку изменили или удалили. Черновик остался здесь. Перед выходом выгрузите отчёт.|Бұл тексеру басқа қойындыда өзгертілді немесе жойылды. Нобайыңыз осы бетте қалды. Шықпас бұрын есепті жүктеп алыңыз.",
   changed: "Unsaved changes|Есть изменения|Сақталмаған өзгерістер",
   local:
     "Anyone using this browser profile can see saved names, results and notes. Save again after editing.|Названия, результаты и заметки видны всем, кто использует этот профиль браузера. После изменений сохраните проверку снова.|Сақталған атауларды, нәтижелер мен жазбаларды осы браузер профилін қолданатын кез келген адам көре алады. Өзгерткеннен кейін қайта сақтаңыз.",

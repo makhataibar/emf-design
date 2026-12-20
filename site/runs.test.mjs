@@ -112,3 +112,23 @@ test("unavailable storage cannot erase a draft or overwrite another tab", () => 
   assert.ok(report(b, steps, labels, true).split("\n")[0].endsWith(b.name));
   assert.equal(store.list().length, 0);
 });
+
+test("a stale draft can be exported after another tab edits or removes its run", () => {
+  const store = runStore(memory());
+  const local = newRun("practice");
+  local.name = "Local";
+  store.save(local);
+  const other = store.load(local.id);
+  assert.equal(store.isCurrent(local), true);
+  record(local, step, "blocked", "export this draft");
+  record(other, step, "passed", "other tab");
+  store.save(other);
+  assert.equal(store.isCurrent(local), false);
+  assert.throws(() => store.save(local), /changed or removed/);
+  assert.equal(answer(store.load(local.id), step).note, "other tab");
+  store.remove(other.id);
+  assert.equal(store.isCurrent(other), false);
+  assert.throws(() => store.save(other), /changed or removed/);
+  assert.equal(store.list().length, 0);
+  assert.match(report(local, steps, labels, true), /export this draft/);
+});

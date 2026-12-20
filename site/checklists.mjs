@@ -138,6 +138,6 @@ export function checklists({ t, tr, section }) {
     .join("");
   return `<div id="checklist-run" class="lab" data-discard="${l.discard}" data-words="${JSON.stringify(l).replaceAll('"', "&quot;")}">
  ${toolbar}<div class="lab-links">${links}</div>
- <div class="lab-progress" hidden><progress></progress><output></output></div>
+ <div class="lab-progress" hidden><progress aria-label="${l.marked}"></progress><output></output></div>
  ${content}</div>`;
 }

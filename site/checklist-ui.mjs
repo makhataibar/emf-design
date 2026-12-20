@@ -1,4 +1,13 @@
-import { newRun, record, answer, totals, report, runStore } from "./runs.mjs";
+import {
+  newRun,
+  record,
+  answer,
+  totals,
+  report,
+  runStore,
+  RunConflict,
+} from "./runs.mjs";
+import { enablePractice } from "./practice.mjs";
 
 export function initChecklists(root) {
   const $ = (sel) => root.querySelector(sel);
@@ -17,6 +26,8 @@ export function initChecklists(root) {
     field: row.querySelector("select"),
     note: row.querySelector("textarea"),
   }));
+  // Clone the original hidden demos, never a previous run's live controls.
+  const pristine = all("[data-demo]").map((demo) => demo.cloneNode(true));
   let run = newRun("practice");
   const store = () => runStore(window.localStorage);
   function update() {
@@ -27,28 +38,39 @@ export function initChecklists(root) {
       n + " / " + steps.length + " " + words.marked;
     $("#lab-privacy").hidden = !name.value.trim();
     save.disabled =
+      root.hasAttribute("data-conflict") ||
       !name.value.trim() ||
       (!!run.revision && !root.hasAttribute("data-unsaved"));
   }
   function mark(dirty) {
     root.toggleAttribute("data-unsaved", dirty);
-    status.textContent = dirty
-      ? words.changed
-      : run.revision
-        ? words.saved
-        : words.ephemeral;
+    status.textContent = root.hasAttribute("data-conflict")
+      ? words.conflict
+      : dirty
+        ? words.changed
+        : run.revision
+          ? words.saved
+          : words.ephemeral;
     update();
+  }
+  function conflict() {
+    root.setAttribute("data-conflict", "");
+    mark(true);
   }
   function discard() {
     return !root.hasAttribute("data-unsaved") || window.confirm(words.discard);
   }
   function load(next) {
+    root.removeAttribute("data-conflict");
     run = next;
     name.value = run.name;
     for (const btn of all("[data-mode]"))
       btn.setAttribute("aria-pressed", String(btn.dataset.mode === run.mode));
-    for (const demo of all("[data-demo]"))
-      demo.hidden = run.mode !== "practice";
+    all("[data-demo]").forEach((demo, i) => {
+      const fresh = pristine[i].cloneNode(true);
+      demo.replaceWith(fresh);
+      if (run.mode === "practice") enablePractice(fresh);
+    });
     for (const hint of all(".lab-hint"))
       hint.textContent = words[run.mode + "Hint"];
     for (const step of steps) {
@@ -115,7 +137,8 @@ export function initChecklists(root) {
       if (selected) store().remove(selected.id);
       else store().clear();
       if (current) load(newRun(run.mode));
-      status.textContent = words.deleted;
+      if (!root.hasAttribute("data-conflict"))
+        status.textContent = words.deleted;
       refreshList();
       $(".lab-saved summary").focus();
     } catch {
@@ -166,16 +189,26 @@ export function initChecklists(root) {
   }
   $("[data-clear-runs]").onclick = () => remove(null);
   save.onclick = () => {
-    if (!run.name.trim()) return;
+    if (!run.name.trim() || root.hasAttribute("data-conflict")) return;
     try {
       store().save(run);
       mark(false);
       refreshList();
-    } catch {
-      status.textContent = words.error;
+    } catch (error) {
+      if (error instanceof RunConflict) conflict();
+      else status.textContent = words.error;
     }
   };
-  addEventListener("storage", refreshList);
+  addEventListener("storage", () => {
+    refreshList();
+    if (!run.revision) return;
+    try {
+      if (!store().isCurrent(run)) conflict();
+    } catch {
+      mark(true);
+      status.textContent = words.loadError;
+    }
+  });
   const pre = reportDialog.querySelector("pre");
   const feedback = reportDialog.querySelector("[role=status]");
   const include = $("[data-include]");

@@ -140,10 +140,27 @@ function* blocks(css) {
       if (end < 0) break;
       i = end + 1;
     } else if (ch === "\\") {
+      // An escaped function name could conceal an unquoted URL.
+      invalid = true;
       i++;
     } else if (ch === '"' || ch === "'") {
       while (++i < css.length && css[i] !== ch) if (css[i] === "\\") i++;
     } else if (ch === "{" || ch === "(" || ch === "[") {
+      // Inside an unquoted URL, /* is path data, not a comment opener.
+      if (
+        ch === "(" &&
+        css.slice(i - 3, i).toLowerCase() === "url" &&
+        !/[\w\u0080-\uffff-]/.test(css[i - 4] || "")
+      ) {
+        let start = i + 1;
+        while (/[ \t\r\n\f]/.test(css[start])) start++;
+        if (css[start] !== '"' && css[start] !== "'") {
+          for (i = start; i < css.length && css[i] !== ")"; i++)
+            if (css[i] === "\\") i++;
+          if (i >= css.length) break;
+          continue;
+        }
+      }
       if (ch === "{") {
         if (stack.length) invalid = true;
         else open = i;

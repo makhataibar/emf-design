@@ -276,3 +276,23 @@ test("CSS whitespace does not include nonbreaking spaces in identifiers or dimen
     "unchecked",
   ]);
 });
+
+test("comment delimiters in unquoted URL tokens cannot merge component rules", () => {
+  for (const url of [
+    "url(/foo/*)",
+    "UrL( /foo/* )",
+    String.raw`URL(/foo\)/*)`,
+  ]) {
+    const css = `table{background-image:${url};border-radius:12px}.card{background-image:url(/foo/*/);border-radius:12px}`;
+    const rules = inspect(css);
+    assert.deepEqual(
+      rules.map((r) => r.selector),
+      ["table", ".card"],
+    );
+    assert.deepEqual(states(rules), ["unchecked", "fix", "unchecked", "match"]);
+    assert.equal(
+      applyFixes(css, rules, all(rules)),
+      css.replace("12px", table),
+    );
+  }
+});

@@ -120,8 +120,44 @@ export async function testLabs({
       "((e)=>e.scrollWidth>e.clientWidth)(document.querySelector('#responsive .lab-table'))",
     ),
   );
-  await click("#responsive [data-next]");
-  await click("#responsive tr:not([hidden]) [data-view]");
+  const tab = () => key("\uE004");
+  const enter = () => key("\uE007");
+  const rowAction = async () => {
+    await tab();
+    assert.ok(
+      await evaluate(`(() => {
+      const action = document.activeElement;
+      if (!action.matches("#responsive [data-view]:focus-visible")) return false;
+      const table = action.closest(".lab-table");
+      const box = table.getBoundingClientRect(), rect = action.getBoundingClientRect();
+      return table.scrollLeft > 0 && rect.left >= box.left && rect.right <= box.right &&
+        rect.top >= 0 && rect.bottom <= innerHeight && getComputedStyle(action).outlineStyle !== "none";
+    })()`),
+      "Tab must reveal the entire focused row action",
+    );
+    await enter();
+  };
+  await exec('document.querySelector("[data-narrow]").focus()');
+  await tab();
+  assert.ok(
+    await evaluate('document.activeElement.matches("#responsive .lab-table")'),
+  );
+  await rowAction();
+  assert.match(await text("[data-detail]"), /Orchard/);
+  await tab(); // second row
+  await tab(); // next page
+  assert.ok(
+    await evaluate('document.activeElement.matches("#responsive [data-next]")'),
+  );
+  await enter();
+  assert.equal(await text("#responsive [data-pager] output"), "2 / 2");
+  assert.ok(
+    await evaluate(
+      'document.activeElement.matches("#responsive [data-prev]:focus-visible")',
+    ),
+  );
+  await exec('document.querySelector("#responsive .lab-table").focus()');
+  await rowAction();
   assert.match(await text("[data-detail]"), /Harbor/);
   await go("confirm");
   await click("#confirm [data-open]");
@@ -135,7 +171,29 @@ export async function testLabs({
       '!document.querySelector("dialog[open]") && document.activeElement.matches("#confirm [data-open]")',
     ),
   );
+  await click("#confirm [data-open]");
+  await click("#confirm [data-archive]");
+  assert.ok(await visible("[data-restart]"));
+  const freshPractice = async () => {
+    assert.ok(
+      await evaluate(`(() => {
+      const get = s => document.querySelector(s);
+      return get("[data-set]").value === "pair" && !get("#filter input:checked") &&
+        !get("[data-narrow]").checked && get("#responsive [data-pager] output").textContent === "1 / 2" &&
+        !get("[data-detail]").textContent && get("[data-project]").textContent === "Orchard" &&
+        !get("[data-desc]").textContent && get("[data-archived]").hidden && !get("#confirm [data-open]").hidden;
+    })()`),
+      "new and resumed practice runs start with pristine demos",
+    );
+  };
+  await click("[data-new]");
+  await freshPractice();
   await go("filter");
+  assert.ok(
+    await evaluate(
+      '!!document.querySelector("progress").getAttribute("aria-label")',
+    ),
+  );
   await field(name, "Release 1");
   assert.ok(await visible("#lab-privacy"));
   await choose(first, "failed");
@@ -145,13 +203,31 @@ export async function testLabs({
       `![location.href, JSON.stringify(sessionStorage),JSON.stringify(localStorage),...performance.getEntriesByType("resource").map(e=>e.name)].some(x=>decodeURIComponent(x).includes("Local & private"))`,
     );
   assert.ok(await privateCheck());
-  await exec("window.confirm=()=>false");
+  await guardNavigation({ exec, click, evaluate }, "checklists");
+  assert.equal(
+    await evaluate(
+      'document.querySelector("#filter [data-step] textarea").value',
+    ),
+    secret,
+  );
   const alt = lang === "kk" ? "en" : "kk";
   await click('nav a[hreflang="' + alt + '"]');
   assert.equal(await driver("/url"), home + "checklists/#filter");
+  assert.equal(await evaluate("window.prompts"), 2);
   await click("[data-save]");
   assert.ok(
     await evaluate("JSON.stringify(localStorage).includes('Local & private')"),
+  );
+  await choose("[data-set]", "only");
+  await click('#filter [value="complete"]');
+  await click(".lab-saved summary");
+  await click("[data-list] button");
+  await freshPractice();
+  assert.equal(
+    await evaluate(
+      'document.querySelector("#filter [data-step] textarea").value',
+    ),
+    secret,
   );
   await click(mode);
   assert.ok(!(await visible("#filter [data-demo]")));
@@ -225,6 +301,53 @@ export async function testLabs({
   await click(".lab-saved summary");
   await click("[data-clear-runs]");
   assert.ok(await privateCheck());
+  // A same-origin iframe has its own Window and sends native storage events.
+  await field(name, "Shared");
+  await click("[data-save]");
+  for (const remove of [false, true]) {
+    if (remove) await field(note, "Keep this draft");
+    await exec(
+      `
+      const frame = document.createElement("iframe");
+      frame.hidden = true;
+      document.body.append(frame);
+      const disk = frame.contentWindow.localStorage;
+      const key = Object.keys(disk).find(k => k.startsWith("emf-design.checklists.v1."));
+      if (arguments[0]) disk.removeItem(key);
+      else {
+        const other = JSON.parse(disk.getItem(key));
+        other.name = "Other tab";
+        other.revision = crypto.randomUUID();
+        disk.setItem(key, JSON.stringify(other));
+      }
+      frame.remove();
+    `,
+      remove,
+    );
+    await wait("#checklist-run[data-conflict][data-unsaved]");
+    assert.ok(
+      await evaluate(`document.querySelector("[data-save]").disabled &&
+      document.querySelector(".lab-tools [data-status]").textContent ===
+      JSON.parse(document.querySelector("#checklist-run").dataset.words).conflict`),
+    );
+    if (!remove) {
+      assert.equal(
+        await evaluate('document.querySelector("[data-run-name]").value'),
+        "Shared",
+      );
+      await click(".lab-saved summary");
+      await click("[data-list] button");
+      assert.equal(
+        await evaluate('document.querySelector("[data-run-name]").value'),
+        "Other tab",
+      );
+    }
+  }
+  await openReport();
+  await click("[data-include]");
+  assert.ok((await text("dialog[open] pre")).includes("Keep this draft"));
+  await click("[data-close]");
+  await click("[data-new]");
   await exec("Storage.prototype.setItem=()=>{throw Error('Full')}");
   await field(name, "Last try");
   await field(note, "still here");
@@ -318,11 +441,45 @@ async function testValidator({
   assert.ok(
     !(await evaluate("document.querySelector('[data-fix]:checked') !== null")),
   );
-  await exec("window.confirm=()=>false");
+  await guardNavigation({ exec, click, evaluate }, "validator");
+  assert.equal(await text("#css-output"), "table {border-radius:0;}");
   await click('nav a[hreflang="' + (lang === "en" ? "kk" : "en") + '"]');
   assert.equal(await driver("/url"), home + "validator/#table-radius");
+  assert.equal(await evaluate("window.prompts"), 2);
   console.log(
     lang,
     "CSS preview, guided checks, selected edits, privacy and copy fallback passed",
   );
+}
+
+async function guardNavigation({ exec, click, evaluate }, route) {
+  await exec(
+    "window.prompts=0;window.confirm=()=>{window.prompts++;return false}",
+  );
+  await click('#sections a[href$="/' + route + '/"]');
+  assert.equal(
+    await evaluate("window.prompts"),
+    0,
+    "stay on the same tool without reloading",
+  );
+  await click('#sections a[href$="/start/"]');
+  assert.equal(
+    await evaluate("window.prompts"),
+    1,
+    "ask before discarding edits",
+  );
+  // Suppress the actual new tab after observing whether the site blocked it.
+  await exec(`
+    const link=document.querySelector('#sections a[href$="/start/"]');
+    for (const modified of [true, false]) {
+      if (!modified) link.target = "_blank";
+      window.addEventListener("click", e => {
+        window.blocked = e.defaultPrevented;
+        e.preventDefault();
+      }, {once:true});
+      link.dispatchEvent(new MouseEvent("click", {bubbles:true,cancelable:true,ctrlKey:modified}));
+      link.removeAttribute("target");
+      if (window.blocked) throw Error("New tab was blocked");
+    }`);
+  assert.equal(await evaluate("window.prompts"), 1);
 }

@@ -79,25 +79,29 @@ function parse(raw, id) {
   }
   return null;
 }
+export class RunConflict extends Error {}
+
 export function runStore(storage) {
   const keys = () =>
     Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter(
       (k) => k?.startsWith(prefix),
     );
   const load = (id) => parse(storage.getItem(prefix + id), id);
+  const isCurrent = (run) => {
+    const raw = storage.getItem(prefix + run.id);
+    return (
+      (raw === null ? null : parse(raw, run.id)?.revision) === run.revision
+    );
+  };
   return {
     load,
+    isCurrent,
     list: () =>
       keys()
         .map((k) => load(k.slice(prefix.length)))
         .filter(Boolean),
     save(run) {
-      const current = storage.getItem(prefix + run.id);
-      if (
-        (current === null ? null : parse(current, run.id)?.revision) !==
-        run.revision
-      )
-        throw Error("Run changed or removed");
+      if (!isCurrent(run)) throw new RunConflict("Run changed or removed");
       const revision = crypto.randomUUID();
       storage.setItem(prefix + run.id, JSON.stringify({ ...run, revision }));
       run.revision = revision;

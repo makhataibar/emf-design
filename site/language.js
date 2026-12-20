@@ -23,7 +23,16 @@ if (document.documentElement.dataset.root) {
     update();
     addEventListener("hashchange", update);
     link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      if (
+        event.defaultPrevented ||
+        event.button ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        link.hasAttribute("download") ||
+        (link.target && link.target.toLowerCase() !== "_self")
+      )
         return;
       if (link.pathname === location.pathname) {
         event.preventDefault();
