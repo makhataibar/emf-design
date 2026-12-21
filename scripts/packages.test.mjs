@@ -74,3 +74,59 @@ test('stable marketplace installs only the dedicated Claude package', () => {
   assert.ok(guide.includes('EMF Design `'+plugin.version+'`'));
   assert.doesNotMatch(guide, /\/(?:plugin |emf-design:tokens|reload-plugins)/);
 });
+
+function checkProjects(prompt, design) {
+  const rows = design.split('\n').map(line => line.split('|').map(cell => cell.trim()));
+  // Ignore connecting words, but keep sentence boundaries and the order of names and statuses.
+  const facts = prompt.match(/\b(?:Orchard|Meadow|Draft|Complete)\b|[.!?]/gi) ?? [];
+  for (const [project, status] of [['Orchard', 'Draft'], ['Meadow', 'Complete']]) {
+    assert.ok(rows.some(([, name, state]) => name === project && state === status),
+      'Missing reference row for ' + project);
+    const index = facts.findIndex(word => word.toLowerCase() === project.toLowerCase());
+    assert.ok(index >= 0 && facts[index + 1]?.toLowerCase() === status.toLowerCase(),
+      project + ' must have status ' + status);
+  }
+}
+
+test('each packaged review scenario has its instructions and example data', () => {
+  const scenarios = {
+    'emf-design': ['## analyst', '## implement', '## screenshot', 'carry acceptance criteria'],
+    analyst: ['Given/When/Then', 'clearing all selections restores both rows'],
+    designer: ['keyboard order', 'two columns', 'reading order', 'validation failure'],
+    implement: ['Without source files', 'integration outline', 'Reset pagination', 'localization system'],
+    tokens: ['exact declaration', 'var()', '--emf-radius-table: 16px;'],
+    screenshot: ['Request a redacted screenshot if absent', 'viewport', 'Never claim pixel accuracy'],
+  };
+  const sharedTerms = {
+    'emf-design': [/\bStudio\s+Alpha\b/i],
+    analyst: [/\bStudio\s+Alpha\b/i],
+    designer: [/\bOrchard\b/i, /\bEdit project\b/i],
+    implement: [/\bstatus\b/i, /\bpagination\b/i],
+    tokens: [/\btable\b/i, /\bradius\b/i],
+    screenshot: [/\bMeadow\b/i],
+  };
+  const {prompts} = JSON.parse(read(chat, 'plugin.json')).extensions['com.openai'].review;
+  const bySkill = new Map(prompts.map(prompt => [prompt.split(/\s+/)[1], prompt]));
+  assert.equal(bySkill.size, prompts.length, 'duplicate review prompt');
+  assert.deepEqual([...bySkill.keys()].sort(), Object.keys(scenarios).sort());
+  for (const [name, phrases] of Object.entries(scenarios)) {
+    const prompt = bySkill.get(name);
+    const load = file => read(chat, 'skills/' + name + '/' + file).toString();
+    const design = load('references/design.md');
+    for (const term of sharedTerms[name]) {
+      assert.match(prompt, term, name + ' prompt is missing ' + term);
+      assert.match(design, term, name + ' reference is missing ' + term);
+    }
+    if (name === 'analyst') checkProjects(prompt, design);
+    const context = [load('SKILL.md'), design, load('references/variables.css')].join('\n');
+    for (const phrase of phrases) assert.ok(context.includes(phrase), `${name} is missing "${phrase}"`);
+  }
+});
+
+test('analyst scenario checks project and status together, independent of sentence order', () => {
+  const design = read(chat, 'skills/analyst/references/design.md').toString();
+  const verify = prompt => checkProjects(prompt, design);
+  assert.doesNotThrow(() => verify('Meadow: Complete. Orchard is currently Draft.'));
+  assert.throws(() => verify('Birch is Draft and Meadow is Complete.'), /Orchard/);
+  assert.throws(() => verify('Orchard is Complete and Meadow is Draft.'), /Orchard/);
+});
