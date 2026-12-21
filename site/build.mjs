@@ -256,6 +256,13 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
     ${command(list)}
     <p>${t.verifyHelp.replace("{version}", version)}</p>
     ${help(t.trouble, `<p>${t.retry}</p><code>${enable}</code><p><a href="${repo}/blob/main/INSTALL.md">${t.guide} ↗</a></p>`)}
+    <details class="help" data-ai-check>
+      <summary>${t.aiCheck}${icon("down")}</summary>
+      <p>${t.aiNotice}</p>
+      ${box(t.prompt, "/emf-design:tokens " + tokenPrompt)}
+      <p><strong>${t.aiExample}</strong> <mark><code>${tokenAnswer}</code></mark></p>
+      <p>${t.aiRetry.replace("{version}", version)}</p>
+    </details>
   </div>`;
   page(
     "chatgpt/",

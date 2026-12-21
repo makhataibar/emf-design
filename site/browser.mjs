@@ -151,6 +151,15 @@ try {
     await evaluate(
       'Object.defineProperty(navigator, "clipboard", {value:{writeText: async text => {window.copied = text}}}) && true',
     );
+    const check = 'document.querySelector("[data-ai-check]")';
+    assert.equal(await evaluate(check + ".open"), false);
+    await evaluate(check + ".querySelector('summary').focus()");
+    await key("\uE007");
+    assert.equal(await evaluate(check + ".open"), true);
+    await evaluate(check + ".querySelector('button').focus()");
+    await key("\uE007");
+    assert.match(await evaluate("window.copied"), /^\/emf-design:tokens /);
+    assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
     for (let i = 0; i < 4; i++) {
       const box = `document.querySelectorAll(".command")[${i}]`;
       await evaluate(`${box}.querySelector("button").focus()`);
