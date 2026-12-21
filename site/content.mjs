@@ -44,6 +44,12 @@ export const copy = {
     "Check the installation|Проверьте установку|Орнатылғанын тексеріңіз",
   verifyHelp:
     "Find <code>emf-design@emf-design</code> in the list. Check that EMF Design {version} is enabled.|Найдите в списке <code>emf-design@emf-design</code>. Убедитесь, что EMF Design {version} включён.|Тізімнен <code>emf-design@emf-design</code> плагинін табыңыз. EMF Design {version} қосулы екенін тексеріңіз.",
+  aiCheck:
+    "Optional check in Claude Code chat|Дополнительная проверка в чате Claude Code|Claude Code чатында қосымша тексеру",
+  aiNotice:
+    "This extra check requires Claude Code access and may use paid credits. Paste the prompt in chat, not in your terminal.|Для дополнительной проверки нужен доступ к Claude Code. Запрос может быть платным. Вставьте запрос в чат, а не в терминал.|Қосымша тексеру үшін Claude Code қызметіне кіру қажет. Сұрау ақылы болуы мүмкін. Сұрауды терминалға емес, чатқа енгізіңіз.",
+  aiRetry:
+    "If the skill is missing or the value differs, check that EMF Design {version} is enabled in the list above. Restart Claude Code and try again.|Если навык недоступен или значение отличается, убедитесь, что в списке выше включён EMF Design {version}. Перезапустите Claude Code и повторите попытку.|Дағды табылмаса немесе мәні өзгеше болса, жоғарыдағы тізімде EMF Design {version} қосулы екенін тексеріңіз. Claude Code қолданбасын қайта іске қосып, қайталап көріңіз.",
   trouble:
     "Plugin missing or disabled?|Плагин отсутствует или отключён?|Плагин тізімде жоқ па, әлде өшірулі ме?",
   retry:

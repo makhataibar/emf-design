@@ -228,8 +228,14 @@ test("each localized install guide offers one stable command, two independent fa
     assert.ok(step.includes("claude plugin enable emf-design@emf-design"));
     assert.doesNotMatch(
       html,
-      /\/plugin |\/emf-design:tokens|\/reload-plugins|2\.1\.275/,
+      /\/plugin |\/reload-plugins|2\.1\.275/,
     );
+    const optional = step.match(/<details class="help" data-ai-check>[^]*?<\/details>/)?.[0];
+    assert.ok(optional && step.indexOf(optional) > step.indexOf("claude plugin enable"));
+    assert.ok(!html.replace(optional, "").includes("/emf-design:tokens"));
+    assert.ok(optional.includes("/emf-design:tokens "));
+    assert.ok(optional.includes("<mark><code>--emf-radius-table: 16px;</code></mark>"));
+    assert.ok(optional.includes("EMF Design " + version));
     assert.ok(!read(lang + "/chatgpt/index.html").includes(quick));
   }
 });
