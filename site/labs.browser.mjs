@@ -358,6 +358,15 @@ export async function testLabs({
     ),
   );
   await openReport();
+  await exec(`
+    const dialog = document.querySelector("dialog[open]");
+    dialog.querySelector("[data-include]").click();
+    dialog.close();
+    document.querySelector("[data-report]").click();
+    if (dialog.querySelector("[data-include]").checked) throw Error("Notes must start hidden");
+    dialog.dispatchEvent(new Event("close"));
+  `);
+  assert.ok((await text("dialog[open] pre")).includes("Last try"));
   await click("[data-include]");
   assert.ok((await text("dialog[open] pre")).includes("still here"));
   console.log(

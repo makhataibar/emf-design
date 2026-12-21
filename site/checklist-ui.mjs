@@ -217,11 +217,14 @@ export function initChecklists(root) {
     pre.textContent = report(run, steps, words, include.checked);
   }
   $("[data-report]").onclick = () => {
+    include.checked = false;
     preview();
     reportDialog.showModal();
   };
   $("[data-close]").onclick = () => reportDialog.close();
   reportDialog.onclose = () => {
+    // A queued close event can arrive after the next report has opened.
+    if (reportDialog.open) return;
     pre.textContent = "";
     include.checked = false;
   };
