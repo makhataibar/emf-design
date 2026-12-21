@@ -14,10 +14,15 @@ on:
 permissions:
   contents: read
 
+# Keep production serialized until both probes and any recovery finish.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'github-pages' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   website:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,7 +31,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node site/build.mjs && node --test site/test.mjs
+      - run: node site/build.mjs && node --test site/test.mjs site/*.test.mjs
       - name: Check mobile layouts and keyboard navigation
         run: |
           python3 -m http.server 8314 --bind 127.0.0.1 --directory dist &
@@ -37,6 +42,7 @@ jobs:
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:9515/status
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8314/emf-design/
           node site/browser.mjs
+          node site/live.mjs
       - name: Save the static preview and screenshots for review
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -47,59 +53,168 @@ jobs:
             dist/review/
           retention-days: 7
           if-no-files-found: error
+
+  prepare:
+    needs: website
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      previous: ${{ steps.stage.outputs.previous }}
+      trial: ${{ steps.stage.outputs.trial }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node site/build.mjs
+      - id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node site/release.mjs prepare
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.event_name == 'push'
+        with:
+          name: previous-pages
+          path: ${{ steps.stage.outputs.fallback }}
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/emf-design
+          retention-days: 30
 
   publish:
-    needs: website
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: prepare
+    if: github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      - name: Verify published pages
+
+  html:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      state: ${{ steps.probe.outputs.state }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: probe
+        env:
+          EXPECTED: ${{ github.sha }}
+        run: node site/release.mjs html
+
+  browser:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      state: ${{ steps.probe.outputs.state }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Start disposable ChromeDriver
         run: |
-          base=https://makhataibar.github.io/emf-design
-          check() {
-            curl -fsSL --retry 4 --retry-all-errors "$base/$1" -o "$RUNNER_TEMP/resource"
-            grep -Fq -- "$2" "$RUNNER_TEMP/resource"
-          }
-          check '' 'language.js'
-          check style.css '.hero'
-          check variables.css '--emf-radius-table'
-          check language.js 'navigator.languages'
-          check icon.svg '<svg'
-          check emf-design-1.1.mp4 'ftyp'
-          for lang in en ru kk; do
-            check "$lang.vtt" 'WEBVTT'
-            for path in '' start/ claude/ chatgpt/ docs/ examples/ tokens/ prompts/; do
-              check "$lang/$path" "<html lang=\"$lang\">"
-              case "$path" in
-                '') marker="/$lang/start/" ;;
-                start/) marker="/$lang/claude/" ;;
-                claude/)
-                  grep -Fq 'claude plugin install emf-design --marketplace makhataibar/emf-design#claude-v' "$RUNNER_TEMP/resource"
-                  grep -Fq 'claude plugin marketplace add makhataibar/emf-design#claude-v' "$RUNNER_TEMP/resource"
-                  grep -Fq 'claude plugin install emf-design@emf-design' "$RUNNER_TEMP/resource"
-                  marker='claude plugin list' ;;
-                chatgpt/) marker="$lang.vtt" ;;
-                docs/) marker='id="tokens"' ;;
-                examples/) marker='Meadow' ;;
-                tokens/) marker='id="token-radius-table"' ;;
-                prompts/) marker='id="prompt-analyst-template"' ;;
-              esac
-              grep -Fq "$marker" "$RUNNER_TEMP/resource"
-            done
-          done
+          chromedriver --port=9515 > "$RUNNER_TEMP/driver.log" 2>&1 &
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:9515/status
+      - id: probe
+        env:
+          EXPECTED: ${{ github.sha }}
+        run: node site/release.mjs browser
+
+  verdict:
+    needs: [prepare, publish, html, browser]
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      decision: ${{ steps.decide.outputs.decision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: decide
+        env:
+          EXPECTED: ${{ github.sha }}
+          HTML: ${{ needs.html.outputs.state }}
+          BROWSER: ${{ needs.browser.outputs.state }}
+          TRIAL: ${{ needs.prepare.outputs.trial }}
+        run: node site/release.mjs decide
+
+  accept:
+    needs: verdict
+    if: always() && needs.verdict.outputs.decision == 'accept'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - run: echo "Verified site $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  restore:
+    needs: verdict
+    if: always() && needs.verdict.outputs.decision == 'restore'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: previous-pages
+
+  verify-recovery:
+    needs: [prepare, restore]
+    if: always() && needs.restore.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Start disposable ChromeDriver
+        run: |
+          chromedriver --port=9515 > "$RUNNER_TEMP/driver.log" 2>&1 &
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:9515/status
+      - name: Check the restored version once
+        env:
+          EXPECTED: ${{ needs.prepare.outputs.previous }}
+          RESTORED: 'true'
+        run: |
+          node site/release.mjs recover
+          echo "Restored and verified $EXPECTED after $GITHUB_SHA failed" >> "$GITHUB_STEP_SUMMARY"

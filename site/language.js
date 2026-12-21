@@ -23,7 +23,16 @@ if (document.documentElement.dataset.root) {
     update();
     addEventListener("hashchange", update);
     link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      if (
+        event.defaultPrevented ||
+        event.button ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        link.hasAttribute("download") ||
+        (link.target && link.target.toLowerCase() !== "_self")
+      )
         return;
       if (link.pathname === location.pathname) {
         event.preventDefault();
@@ -31,6 +40,11 @@ if (document.documentElement.dataset.root) {
         menu.open = false;
         menu.querySelector("summary").focus();
       } else {
+        const pending = document.querySelector("[data-unsaved][data-discard]");
+        if (pending && !window.confirm(pending.dataset.discard)) {
+          event.preventDefault();
+          return;
+        }
         const warning = document.querySelector("[data-discard]");
         const fields = [...document.querySelectorAll(".editor input")];
         if (warning && fields.some((field) => field.value)) {

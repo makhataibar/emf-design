@@ -12,8 +12,42 @@ for (const button of [hamburger, toggle].filter(Boolean)) {
     if (open && button === toggle) $("#links input[type=search]").focus();
   };
 }
+function inTabLink(e) {
+  const a = e.target.closest("a[href]");
+  if (
+    !a ||
+    e.defaultPrevented ||
+    e.button ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.shiftKey ||
+    e.altKey ||
+    a.hasAttribute("download") ||
+    (a.target && a.target.toLowerCase() !== "_self")
+  )
+    return;
+  return a;
+}
 document.addEventListener("click", (e) => {
   if (!languages.contains(e.target)) languages.open = false;
+  const a = inTabLink(e);
+  // Language links handle their own confirmation and saved preference.
+  if (!a || a.matches("nav [hreflang]")) return;
+  if (a.origin === location.origin && a.pathname === location.pathname) {
+    if (a.hash && a.search === location.search) return;
+    if (!a.hash && document.querySelector("[data-discard]")) {
+      e.preventDefault();
+      const heading = $("article h1");
+      heading.tabIndex = -1;
+      heading.focus();
+      window.scrollTo(0, 0);
+      return;
+    }
+  }
+  const pending =
+    $("[data-unsaved][data-discard]") ||
+    ($(".editor .live:not([hidden])") && $("[data-discard]"));
+  if (pending && !window.confirm(pending.dataset.discard)) e.preventDefault();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
@@ -156,7 +190,7 @@ if (toggle) {
   const { search } = await import("./search.mjs");
   const reveal = $("#token-filter") ? enableExplorer(search) : null;
   $("#links").addEventListener("click", (e) => {
-    const a = e.target.closest("a");
+    const a = inTabLink(e);
     if (!a) return;
     expand(toggle, false);
     if (a.pathname === location.pathname && a.hash) {
@@ -169,7 +203,7 @@ if (toggle) {
     results = $("#results");
   input.parentElement.hidden = false;
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest(".editor")) return;
+    if (e.target.closest(".editor, .lab, [data-validator]")) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (toggle.offsetWidth) expand(toggle, true);
@@ -209,4 +243,19 @@ if (toggle) {
     }
   };
   input.oninput();
+}
+
+if ($("[data-demo]") && !$("#checklist-run")) {
+  const { enablePractice } = await import("./practice.mjs");
+  for (const demo of document.querySelectorAll("[data-demo]"))
+    enablePractice(demo);
+}
+if ($("#checklist-run")) {
+  const { initChecklists } = await import("./checklist-ui.mjs");
+  initChecklists($("#checklist-run"));
+}
+
+if ($("[data-validator]")) {
+  const { initValidator } = await import("./validator-ui.mjs");
+  initValidator();
 }

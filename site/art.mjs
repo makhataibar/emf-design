@@ -1,4 +1,5 @@
 const glyphs = {
+  checks: "M3 5l2 2 4-4m3 3h9M3 12l2 2 4-4m3 3h9M3 19l2 2 4-4m3 3h9",
   menu: "M3 5h18M3 12h18M3 19h18",
   search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6",
   globe:

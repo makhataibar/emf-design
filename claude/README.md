@@ -6,6 +6,10 @@ A free UI design plugin by [Aibar Makhat](https://github.com/makhataibar). Desig
 
 [Explore 31 design tokens](https://makhataibar.github.io/emf-design/en/tokens/) or [try 12 prompts and templates](https://makhataibar.github.io/emf-design/en/prompts/) in English, Russian or Kazakh. No sign-in or plugin is required. Template fields stay on the page. Copy a prompt into your own chat when you are ready.
 
+[Check CSS](https://makhataibar.github.io/emf-design/en/validator/) against EMF tokens. Choose a component and a value or paste several rules. Resolve unclear selectors and select the fixes to copy. Unsupported rules stay unchanged. The validator compares declarations locally and does not calculate rendered styles.
+
+[Try the interactive checklists](https://makhataibar.github.io/emf-design/en/checklists/) for filters, form validation, responsive tables and confirmation dialogs. Practice with sample projects or record observations from your own app. Name a run and choose **Save on this device** to resume in this browser. Use **Saved runs** to open or delete it. Preview a report before you copy or download it.
+
 [Install in Claude Code](https://github.com/makhataibar/emf-design/blob/main/INSTALL.md) · [Watch the ChatGPT preview](https://makhataibar.github.io/emf-design/en/chatgpt/#demo)
 
 **Try a sample task**

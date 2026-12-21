@@ -7,7 +7,10 @@ import {
 } from "node:fs";
 import { icon, diagram } from "./art.mjs";
 import { words, copy, roles, skills } from "./content.mjs";
-import { toolWords, explorer, library } from "./tools.mjs";
+import { toolWords, explorer, library, tokens } from "./tools.mjs";
+import { validator, validatorPreview } from "./validator.mjs";
+import { checklists, demo } from "./checklists.mjs";
+import { scenarios } from "./checklist-content.mjs";
 import { cues } from "./captions.mjs";
 
 const out = "dist/emf-design/";
@@ -41,6 +44,13 @@ for (const file of [
   "site/style.css",
   "site/language.js",
   "site/ui.mjs",
+  "site/checklist-ui.mjs",
+  "site/practice.mjs",
+  "site/runs.mjs",
+  "site/checklists.css",
+  "site/validator.css",
+  "site/validator-core.mjs",
+  "site/validator-ui.mjs",
   "site/search.mjs",
   "skills/designer/references/variables.css",
 ]) {
@@ -83,6 +93,8 @@ for (const [i, [lang]] of entries.entries()) {
     return `<div class="table"><table><thead><tr><th>${t.project}</th><th>${t.status}</th>${full ? "<th>" + t.actions + "</th>" : ""}</tr></thead><tbody>${before ? `<tr><td>Orchard</td><td><i></i>${t.draft}</td></tr>` : ""}<tr><td>Meadow</td><td><i class="green"></i>${t.complete}</td>${full ? `<td>${t.view} →</td>` : ""}</tr></tbody></table></div>`;
   }
   const tools = [
+    ["validator/", t.validator, "implement", t.validatorDesc, validator],
+    ["checklists/", t.checklists, "checks", t.checkDesc, checklists],
     ["tokens/", t.explorer, "tokens", t.tokenDesc, explorer],
     ["prompts/", t.library, "analyst", t.promptDesc, library],
   ];
@@ -180,6 +192,8 @@ for (const [i, [lang]] of entries.entries()) {
 ${alternate}
 <link rel="icon" href="${base}icon.svg">
 <link rel="stylesheet" href="${base}variables.css"><link rel="stylesheet" href="${base}style.css">
+${["examples/", "checklists/"].includes(route) ? `<link rel="stylesheet" href="${base}checklists.css">` : ""}
+${["validator/", "tokens/"].includes(route) ? `<link rel="stylesheet" href="${base}validator.css">` : ""}
 <script defer src="${base}language.js"></script><script type="module" src="${base}ui.mjs"></script>
 <noscript><style>nav,#links{display:flex;flex-wrap:wrap}.hamb,.toggle{display:none}</style></noscript></head>
 <body><header><div class="wrap bar"><a class="brand" href="${url}">${logo} EMF Design</a>
@@ -214,7 +228,11 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
   for (const [route, title, , desc, render] of tools) {
     const intro = section(route, title, `<h1>${title}</h1><p>${desc}</p>`);
     const links = `<div class="platform-links"><a href="${repo}/blob/main/INSTALL.md">${t.claude} ↗</a><a href="${url}chatgpt/#demo">${t.chatgpt} →</a></div>`;
-    page(route, title, desc, intro + links + render({ t, tr, section }));
+    const context = { t, tr, section, tokens };
+    const preview = route === "tokens/" ? validatorPreview(context) : "";
+    const content = render(context);
+    const existing = route === "tokens/" || route === "prompts/";
+    page(route, title, desc, intro + (existing ? links + preview + content : content + links));
   }
   const tokenPrompt = tr(skills.find(([id]) => id === "tokens")[1]);
   const tokenAnswer = "--emf-radius-table: 16px;";
@@ -302,12 +320,12 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
      ([id, text]) =>
        `<li><a href="${url}docs/#${id}">${t[id]}</a> — ${text}</li>`,
    )
-   .join("")}</ol>`,
+   .join("")}</ol>${demo("filter", { t, tr }, true)}`,
   );
   const edit = section(
     "examples/#edit",
     t.edit,
-    `<h2>02 / ${t.edit}</h2>${box(t.prompt, t.case2)}<p>${t.result2}</p>`,
+    `<h2>02 / ${t.edit}</h2>${box(t.prompt, t.case2)}<p>${t.result2}</p>${demo("edit", { t, tr }, true)}`,
   );
   page(
     "examples/",
@@ -316,6 +334,16 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
     section("examples/", t.work, `<h1>${t.work}</h1><p>${t.studio}</p>`) +
       filter +
       edit +
+      ["responsive", "confirm"]
+        .map((key, i) => {
+          const title = tr(scenarios[key].title);
+          return section(
+            "examples/#" + key,
+            title,
+            `<h2>0${i + 3} / ${title}</h2><p>${tr(scenarios[key].steps[0][2])} ${tr(scenarios[key].steps[0][3])}</p>${demo(key, { t, tr }, true)}`,
+          );
+        })
+        .join("") +
       `<a class="more" href="${url}docs/#flow">${t.flow} →</a>`,
   );
   // Fragment targets set the starting point for Tab. Keep them before setup.

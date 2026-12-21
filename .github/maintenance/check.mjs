@@ -110,7 +110,7 @@ export async function service(request = fetch) {
     )?.[0]?.matches === true
   );
 }
-export async function website(request = fetch) {
+export async function website(request = fetch, baseline = false) {
   for (const lang of ['en', 'ru', 'kk']) {
     for (const route of [
       '',
@@ -118,6 +118,7 @@ export async function website(request = fetch) {
       'examples/',
       'tokens/',
       'prompts/',
+      ...(baseline ? [] : ['validator/', 'checklists/']),
       'start/',
       'chatgpt/',
       'claude/',
@@ -132,6 +133,8 @@ export async function website(request = fetch) {
       if (
         !html.includes('<html lang="' + lang + '">') ||
         !html.includes('rel="canonical" href="' + url + '"') ||
+        (route === 'validator/' && !html.includes('id="table-radius"')) ||
+        (route === 'checklists/' && !html.includes('id="checklist-run"')) ||
         (route === 'tokens/' && !html.includes('id="token-radius-table"')) ||
         (route === 'prompts/' && !html.includes('id="prompt-analyst-template"')) ||
         !html.includes(route ? 'type="search"' : 'class="hero"')
@@ -144,6 +147,10 @@ export async function website(request = fetch) {
     'variables.css',
     'search.mjs',
     'ui.mjs',
+    ...(baseline ? [] : [
+      'validator-ui.mjs', 'validator-core.mjs', 'validator.css',
+      'practice.mjs', 'runs.mjs', 'checklist-ui.mjs', 'checklists.css',
+    ]),
     'index.mjs',
     'en.vtt',
     'ru.vtt',
@@ -156,6 +163,18 @@ export async function website(request = fetch) {
     if (!r.ok || !(await r.text()).trim()) return false;
   }
   return true;
+}
+// The first rollback predates the two new routes. Require a recovery receipt
+// for that precise version before relaxing any daily checks.
+export async function publishedWebsite(request = fetch) {
+  const response = await request(base + 'emf-release.json', {
+    redirect: 'error', signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) return false;
+  const receipt = await response.json();
+  const baseline = receipt.sha === '096a81bf9e53908cfd8c1680d6ba8709e33e625f'
+    && Array.isArray(receipt.blocked) && receipt.blocked.length > 0;
+  return website(request, baseline);
 }
 const legacy = 'claude-v1.0.0';
 export function verifyRelease(release, zip, sum) {
@@ -322,7 +341,7 @@ if (import.meta.main) {
             ),
         }
       : mode === 'day'
-        ? { website, service }
+        ? { website: publishedWebsite, service }
         : { releases, pending };
   if (mode !== 'controls')
     for (const dir of dirs) checks[dir] = () => audit(dir, mode === 'week');
