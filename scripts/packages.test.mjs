@@ -74,3 +74,21 @@ test('stable marketplace installs only the dedicated Claude package', () => {
   assert.ok(guide.includes('EMF Design `'+plugin.version+'`'));
   assert.doesNotMatch(guide, /\/(?:plugin |emf-design:tokens|reload-plugins)/);
 });
+
+test('each packaged review scenario has its instructions and example data', () => {
+  const scenarios = {
+    'emf-design': ['## analyst', '## implement', '## screenshot', 'carry acceptance criteria'],
+    analyst: ['Given/When/Then', 'Orchard | Draft', 'Meadow | Complete', 'clearing all selections restores both rows'],
+    designer: ['keyboard order', 'two columns', 'reading order', 'validation failure'],
+    implement: ['Without source files', 'integration outline', 'Reset pagination', 'localization system'],
+    tokens: ['exact declaration', 'var()', '--emf-radius-table: 16px;'],
+    screenshot: ['Request a redacted screenshot if absent', 'viewport', 'Never claim pixel accuracy'],
+  };
+  const {prompts} = JSON.parse(read(chat, 'plugin.json')).extensions['com.openai'].review;
+  assert.deepEqual(prompts.map(prompt => prompt.split(' ')[1]).sort(), Object.keys(scenarios).sort());
+  for (const [name, phrases] of Object.entries(scenarios)) {
+    const context = ['SKILL.md', 'references/design.md', 'references/variables.css']
+      .map(file => read(chat, `skills/${name}/${file}`).toString()).join('\n');
+    for (const phrase of phrases) assert.ok(context.includes(phrase), `${name} is missing "${phrase}"`);
+  }
+});
