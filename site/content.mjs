@@ -46,6 +46,7 @@ export const copy = {
     "Find <code>emf-design@emf-design</code> in the list. Check that EMF Design {version} is enabled.|Найдите в списке <code>emf-design@emf-design</code>. Убедитесь, что EMF Design {version} включён.|Тізімнен <code>emf-design@emf-design</code> плагинін табыңыз. EMF Design {version} қосулы екенін тексеріңіз.",
   aiCheck:
     "Optional check in Claude Code chat|Дополнительная проверка в чате Claude Code|Claude Code чатында қосымша тексеру",
+  aiExample: "Example answer|Пример ответа|Жауап үлгісі",
   aiNotice:
     "This extra check requires Claude Code access and may use paid credits. Paste the prompt in chat, not in your terminal.|Для дополнительной проверки нужен доступ к Claude Code. Запрос может быть платным. Вставьте запрос в чат, а не в терминал.|Қосымша тексеру үшін Claude Code қызметіне кіру қажет. Сұрау ақылы болуы мүмкін. Сұрауды терминалға емес, чатқа енгізіңіз.",
   aiRetry:

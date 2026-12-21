@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
+import { copy as labels, skills } from "./content.mjs";
 const baseline = process.argv.includes("--baseline");
 const root = process.argv.includes("--live")
   ? "https://makhataibar.github.io/emf-design/"
@@ -147,6 +148,25 @@ async function run(downloadPath) {
               /^claude plugin install emf-design --marketplace makhataibar\/emf-design#claude-v\d+\.\d+\.\d+$/,
             );
             await copy(".command button", install);
+            if (!baseline && !process.argv.includes("--pre-chat")) {
+              const local = (row) => row.split("|")[["en", "ru", "kk"].indexOf(lang)];
+              const panel = 'document.querySelector("[data-ai-check]")';
+              assert.equal(await evaluate(panel + "?.open"), false);
+              await enter("[data-ai-check] summary");
+              assert.equal(await evaluate(panel + ".open"), true);
+              const text = await evaluate(panel + ".innerText");
+              const version = install.split("#claude-v")[1];
+              for (const value of [
+                local(labels.aiNotice),
+                local(labels.aiExample),
+                local(labels.aiRetry).replace("{version}", version),
+              ]) assert.ok(text.includes(value), value);
+              assert.equal(await evaluate(panel + ".querySelector('mark code').innerText"),
+                "--emf-radius-table: 16px;");
+              const question = local(skills.find(([id]) => id === "tokens")[1]);
+              await copy("[data-ai-check] button", "/emf-design:tokens " + question);
+              assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
+            }
           }
           if (page === "chatgpt") {
             assert.match(

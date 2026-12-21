@@ -192,6 +192,15 @@ function same(record) {
     Boolean(record.blocked.length) === (env.RESTORED === "true")
   );
 }
+export function browserArgs(record) {
+  const args = ["site/live.mjs", "--live"];
+  if (!record.files["en/validator/index.html"]) args.push("--baseline");
+  // Only the last verified pre-chat site can be restored without this panel.
+  if (record.blocked.length && record.sha === "f9f74d2381f1db0b89a6aadcbef93c7058427f87")
+    args.push("--pre-chat");
+  return args;
+}
+
 async function probe(kind) {
   let record;
   for (let i = 0; i < 15; i++) {
@@ -213,8 +222,7 @@ async function probe(kind) {
       );
       return { code, id: failed.sort().join(",") };
     }
-    const args = ["site/live.mjs", "--live"];
-    if (!record.files["en/validator/index.html"]) args.push("--baseline");
+    const args = browserArgs(record);
     const child = spawnSync("node", args, {
       encoding: "utf8",
       timeout: 180000,

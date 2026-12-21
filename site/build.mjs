@@ -260,7 +260,7 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
       <summary>${t.aiCheck}${icon("down")}</summary>
       <p>${t.aiNotice}</p>
       ${box(t.prompt, "/emf-design:tokens " + tokenPrompt)}
-      <p><strong>${t.expected}</strong> <mark><code>${tokenAnswer}</code></mark></p>
+      <p><strong>${t.aiExample}</strong> <mark><code>${tokenAnswer}</code></mark></p>
       <p>${t.aiRetry.replace("{version}", version)}</p>
     </details>
   </div>`;

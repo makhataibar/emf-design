@@ -233,6 +233,8 @@ test("each localized install guide offers one stable command, two independent fa
     const optional = step.match(/<details class="help" data-ai-check>[^]*?<\/details>/)?.[0];
     assert.ok(optional && step.indexOf(optional) > step.indexOf("claude plugin enable"));
     assert.ok(!html.replace(optional, "").includes("/emf-design:tokens"));
+    const example = { en: "Example answer", ru: "Пример ответа", kk: "Жауап үлгісі" };
+    assert.ok(optional.includes("<strong>" + example[lang] + "</strong>"));
     assert.ok(optional.includes("/emf-design:tokens "));
     assert.ok(optional.includes("<mark><code>--emf-radius-table: 16px;</code></mark>"));
     assert.ok(optional.includes("EMF Design " + version));

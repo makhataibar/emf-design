@@ -88,3 +88,14 @@ test("unrelated failures and a transient mismatch cannot trigger recovery", asyn
   const propagation = [{ code: 1, id: "old" }, { code: 0 }, { code: 0 }];
   assert.equal(await attempt(async () => propagation.shift()), "passed");
 });
+
+test("restore the pre-chat guide without relaxing checks for later releases", async () => {
+  const { browserArgs } = await import("./release.mjs");
+  const old = { ...initial, sha: "f9f74d2381f1db0b89a6aadcbef93c7058427f87",
+    files: { "en/validator/index.html": "validator", "en/claude/index.html": "old" } };
+  const { release, recovery } = stage(old, { ...old.files, "en/claude/index.html": "new" }, sha, "123");
+  assert.equal(decision("passed", "failed", false, true), "restore");
+  assert.deepEqual(browserArgs(release), ["site/live.mjs", "--live"]);
+  assert.ok(browserArgs(recovery).includes("--pre-chat"));
+  assert.ok(!browserArgs({ ...recovery, sha }).includes("--pre-chat"));
+});
