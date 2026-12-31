@@ -842,6 +842,13 @@ article .actions {
 .card b {
   font-size: 1.2rem;
 }
+.platform {
+  gap: calc(2 * var(--u));
+}
+.platform a:last-child {
+  margin-top: auto;
+  color: var(--blue);
+}
 .more {
   margin: var(--pad) var(--pad) var(--u) 0;
 }

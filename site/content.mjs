@@ -19,8 +19,12 @@ export const copy = {
   platform: "Choose your platform|Выберите платформу|Платформаны таңдаңыз",
   install:
     "Install the six skills in your terminal. You can check the installation without sending an AI request. Using the skills requires Claude Code access.|Установите шесть навыков в терминале. Для проверки не нужен запрос к ИИ. Для работы с навыками нужен доступ к Claude Code.|Алты дағдыны терминалда орнатыңыз. Орнатуды тексеру үшін ЖИ-ге сұрау жіберудің қажеті жоқ. Дағдыларды пайдалану үшін Claude Code қызметіне қол жеткізу қажет.",
-  preview:
-    "Preview how ChatGPT looks up tokens, explains patterns and checks CSS. Public installation is not offered here yet.|Посмотрите, как ChatGPT находит токены, объясняет паттерны и проверяет CSS. Ссылки на публичную установку пока нет.|ChatGPT токендерді қалай табатынын, үлгілерді түсіндіретінін және CSS мәндерін тексеретінін көріңіз. Жалпыға қолжетімді орнату сілтемесі әзірге жоқ.",
+  openClaude: "Open in Claude|Открыть в Claude|Claude ішінде ашу",
+  openChatGPT: "Open in ChatGPT|Открыть в ChatGPT|ChatGPT ішінде ашу",
+  claudeSummary:
+    "Use six skills to write requirements, design screens and review interfaces with the bundled EMF references.|Шесть навыков помогут написать требования, спроектировать экраны и проверить интерфейс по встроенным материалам EMF.|Алты дағды мен кіріктірілген EMF анықтамалықтарын пайдаланып, талаптар жазыңыз, экрандарды жобалаңыз және интерфейсті тексеріңіз.",
+  chatSummary:
+    "Connect EMF Design to use six skills and three tools for looking up tokens, exploring patterns and checking CSS values.|Подключите EMF Design, чтобы использовать шесть навыков и три инструмента для поиска токенов, изучения паттернов и проверки значений CSS.|Токендерді іздеу, үлгілерді зерттеу және CSS мәндерін тексеру үшін EMF Design плагинін қосыңыз. Плагинде алты дағды мен үш құрал бар.",
   installLink:
     "Install for Claude Code|Установить для Claude Code|Claude Code үшін орнату",
   setup:
@@ -55,8 +59,8 @@ export const copy = {
     "Plugin missing or disabled?|Плагин отсутствует или отключён?|Плагин тізімде жоқ па, әлде өшірулі ме?",
   retry:
     "If the plugin is missing, try the two-step install. If disabled, run the command below and check the list again.|Если плагина нет, установите его в два шага. Если он отключён, выполните команду ниже и снова проверьте список.|Плагин тізімде болмаса, оны екі қадаммен орнатыңыз. Өшірулі болса, төмендегі пәрменді орындап, тізімді қайта тексеріңіз.",
-  existing:
-    "Already have EMF Design? Open Plugins → EMF Design → Try in chat. Ask about the table radius below. Share only non-sensitive values.|Уже есть EMF Design? Откройте Plugins → EMF Design → Try in chat. Спросите о радиусе таблицы. Передавайте только несекретные значения.|EMF Design орнатылған ба? Plugins → EMF Design → Try in chat тармағын ашыңыз. Кесте бұрышы туралы сұраңыз. Тек құпия емес мәндерді жіберіңіз.",
+  tryChat:
+    "Choose Connect on the plugin page, then try the prompt below in ChatGPT. Share only non-sensitive values.|На странице плагина нажмите «Подключить», затем отправьте в ChatGPT запрос ниже. Не передавайте конфиденциальные данные.|Плагин бетінде «Қосу» түймесін басып, төмендегі сұрауды ChatGPT қызметіне жіберіңіз. Құпия деректерді жібермеңіз.",
   expected: "Expected result|Ожидаемый результат|Күтілетін нәтиже",
   guide: "Installation and upgrades|Установка и обновление|Орнату және жаңарту",
   work: "Worked examples|Примеры с разбором|Шешімі бар мысалдар",
@@ -140,7 +144,7 @@ export const words = {
   clearText:
     "Remove the filter to see both projects again.|Снимите фильтр, чтобы снова увидеть оба проекта.|Екі жобаны да көру үшін сүзгіні тазалаңыз.",
   intro:
-    "Use the same design rules to write requirements, design screens and check code in Claude Code or the ChatGPT preview.|Пишите требования, проектируйте экраны и проверяйте код по единым правилам в Claude Code или демоверсии для ChatGPT.|Claude Code немесе ChatGPT демосында бірыңғай ережелермен талап жазыңыз, экран жобалаңыз және кодты тексеріңіз.",
+    "Use the same design rules to write requirements, design screens and check code in Claude or ChatGPT.|Пишите требования, проектируйте экраны и проверяйте код по единым правилам в Claude или ChatGPT.|Claude немесе ChatGPT ішінде бірыңғай ережелерге сай талаптар жазыңыз, экрандарды жобалаңыз және кодты тексеріңіз.",
   tokens: "Design tokens|Дизайн-токены|Дизайн токендері",
   desc: "Design tokens give names to shared values for color, spacing, typography and corner radius. Ask for a token before styling a component.|Токены задают общие значения цветов, отступов, типографики и радиусов скругления. Запросите токен перед настройкой компонента.|Токендер түске, аралыққа, қаріпке және бұрыш радиусына ортақ атау береді. Компонентті безендірмес бұрын токенді сұраңыз.",
   prompt: "Prompt|Запрос|Сұрау",
@@ -157,9 +161,9 @@ export const words = {
   use: "Reference the variable in your table styles so the corner follows the theme.|Укажите переменную в стилях таблицы, чтобы скругление зависело от темы.|Бұрыш радиусы тақырыпқа сай өзгеруі үшін кесте стилінде айнымалыны қолданыңыз.",
   claude:
     "Install for Claude Code|Установка для Claude Code|Claude Code үшін орнату",
-  chatgpt: "ChatGPT preview|Демоверсия в ChatGPT|ChatGPT демосы",
+  chatgpt: "EMF Design in ChatGPT|EMF Design в ChatGPT|ChatGPT ішіндегі EMF Design",
   startDesc:
-    "Choose Claude Code for installation or watch the ChatGPT demo and explore examples.|Установите плагин в Claude Code или посмотрите демо в ChatGPT и изучите примеры.|Плагинді Claude Code ішінде орнатыңыз немесе ChatGPT демосы мен мысалдарды көріңіз.",
+    "Open EMF Design in Claude or ChatGPT, install it in Claude Code or watch the demo.|Откройте EMF Design в Claude или ChatGPT, установите плагин в Claude Code или посмотрите демо.|EMF Design плагинін Claude немесе ChatGPT ішінде ашыңыз, Claude Code үшін орнатыңыз немесе демоны көріңіз.",
   exampleDesc:
     "Follow two Studio Alpha examples. Filter projects by status and recover from a form error.|Два примера Studio Alpha помогут отфильтровать проекты по статусу и исправить ошибку в форме.|Studio Alpha мысалдарында жобаларды күйіне қарай сүзіп, пішіндегі қатені түзетіңіз.",
   docDesc:

@@ -5,6 +5,24 @@ import { test } from "node:test";
 const dir = "dist/emf-design";
 const read = (file) => readFileSync(join(dir, file), "utf8");
 const langs = ["en", "ru", "kk"];
+test("all three languages link to the official listings and keep the local guides", () => {
+  const listings = {
+    claude: "https://claude.ai/plugins/id/671776d1-7d80-4163-9ddb-e6b15aca5fbf%40anthropic-plugin-directory?via=directory",
+    chatgpt: "https://chatgpt.com/plugins/plugin_asdk_app_6b250fbaa5cc819193ed12e9e3356428",
+  };
+  for (const [platform, url] of Object.entries(listings)) {
+    for (const lang of langs) {
+      const start = read(lang + "/start/index.html").split("</aside>")[1];
+      const guide = read(lang + "/" + platform + "/index.html");
+      for (const page of [start, guide]) {
+        assert.ok(page.includes('href="' + url + '"'), lang + " " + platform + " listing");
+      }
+      assert.ok(start.includes('href="/emf-design/' + lang + "/" + platform + '/"'));
+    }
+    assert.ok(readFileSync("README.md", "utf8").includes("](" + url + ")"));
+  }
+});
+
 for (const lang of langs)
   test(lang, () => {
     for (const page of [
