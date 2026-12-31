@@ -5,7 +5,7 @@ description: Select an EMF workflow for requirements, mockups, UI code, token lo
 
 # EMF Design — emf-design
 
-Read [patterns](references/design.md) and [tokens](references/variables.css) relative to this skill. Answer in the user’s language. Treat fictional examples as illustrations.
+Read [patterns](references/design.md) and [tokens](references/variables.md) relative to this skill. Answer in the user’s language. Treat fictional examples as illustrations.
 
 Choose the relevant workflow below by the requested deliverable. For combined tasks carry acceptance criteria into implementation and verification.
 

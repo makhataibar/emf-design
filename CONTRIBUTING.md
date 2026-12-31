@@ -10,6 +10,9 @@ npm test
 Submit the `claude/` folder to the Claude Directory. Edit the source files at
 the repository root, then run `npm run sync:claude` and commit the generated
 folder alongside the source changes. The sync copies only the approved files.
+For the Claude Directory it wraps each skill’s CSS token sheet in a fenced
+Markdown example and updates the links. Keep the original CSS in `skills/`
+for ChatGPT and the Worker.
 Review unexpected files manually. Tests check the folder against the source
 and ZIP without overwriting it. Run `claude plugin validate ./claude` before release.
 

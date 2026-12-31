@@ -9,13 +9,32 @@ const chatVersion = JSON.parse(readFileSync('distribution/submission/version.jso
 const chat = 'dist/submission/emf-design-'+chatVersion+'.zip';
 const read = (zip, file) => execFileSync('unzip', ['-p',zip,file]);
 const list = zip => execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
-test('both releases contain exactly the same six public skills', () => {
-  const skills = ['analyst','designer','emf-design','implement','screenshot','tokens'];
-  const paths = skills.flatMap(name => ['SKILL.md','references/design.md','references/variables.css'].map(file => 'skills/'+name+'/'+file));
+const skills = ['analyst','designer','emf-design','implement','screenshot','tokens'];
+test('Claude Directory skills link to fenced copies of the original CSS without shipping stylesheets', () => {
+  const files = list(claude);
+  assert.deepEqual(files.filter(file => file.endsWith('.css')), []);
+  for (const skill of skills) {
+    const base = 'skills/'+skill+'/';
+    const tokens = read(claude,base+'references/variables.md').toString();
+    const css = tokens.match(/^```css\n([\s\S]*?)^```$/m)?.[1];
+    assert.equal(css,readFileSync(base+'references/variables.css','utf8'),skill);
+    assert.match(read(claude,base+'SKILL.md').toString(), /\]\(references\/variables\.md\)/);
+    assert.match(read(claude,base+'references/design.md').toString(), /\]\(variables\.md\)/);
+  }
+});
+
+test('both releases contain the same six public skills and design guidance', () => {
   for (const zip of [claude,chat]) {
+    const tokens = zip === claude ? 'references/variables.md' : 'references/variables.css';
+    const paths = skills.flatMap(name => ['SKILL.md','references/design.md',tokens].map(file => 'skills/'+name+'/'+file));
     const files = list(zip);
     assert.deepEqual(files.filter(f=>f.startsWith('skills/')).sort(),paths.sort());
-    for (const path of paths) assert.deepEqual(read(zip,path),readFileSync(path));
+    for (const path of paths) {
+      if (zip === claude && path.endsWith('/variables.md')) continue;
+      const packaged = read(zip,path).toString();
+      const original = zip === claude ? packaged.replaceAll('variables.md)', 'variables.css)') : packaged;
+      assert.equal(original,readFileSync(path,'utf8'),path);
+    }
     for (const file of files.filter(f=>!f.endsWith('.png'))) {
       assert.doesNotMatch(read(zip,file).toString(), /figma\.com|\/Users\/|BEGIN .*PRIVATE KEY|<script|emf-design-public/i);
     }
@@ -39,7 +58,7 @@ test('reviewer video matches the approved recording', () => {
     'f6c7bad11ccaf5731024390b17fa3ed8feee7a0baccc8e3333986086308d0c65');
 });
 
-test('Claude Directory folder and ZIP exactly match the public sources', () => {
+test('Claude Directory folder matches the ZIP and public metadata', () => {
   const files = list(claude).sort();
   const folder = readdirSync('claude', {recursive:true}).filter(path => {
     const stat = lstatSync('claude/'+path);
@@ -48,9 +67,9 @@ test('Claude Directory folder and ZIP exactly match the public sources', () => {
   });
   assert.deepEqual(folder.sort(),files);
   for (const file of files) {
-    const source = readFileSync(file);
-    assert.deepEqual(read(claude,file),source,'ZIP differs: '+file);
-    assert.deepEqual(readFileSync('claude/'+file),source,'Run npm run sync:claude for '+file);
+    const packaged = read(claude,file);
+    if (!file.startsWith('skills/')) assert.deepEqual(packaged,readFileSync(file),'ZIP differs: '+file);
+    assert.deepEqual(readFileSync('claude/'+file),packaged,'Run npm run sync:claude for '+file);
   }
 });
 

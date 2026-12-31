@@ -1,3 +1,6 @@
+# EMF design tokens
+
+```css
 :root {
   --emf-color-primary: #006196;
   --emf-color-primary-hover: #004d78;
@@ -38,3 +41,4 @@
 
   --emf-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+```
