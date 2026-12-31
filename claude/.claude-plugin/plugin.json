@@ -1,7 +1,15 @@
 {
   "name": "emf-design",
-  "version": "1.1.0",
+  "displayName": "EMF Design",
+  "version": "1.1.1",
   "description": "Design and review tables, forms and dialogs with EMF tokens. Draft requirements, prepare handoffs and implement UI in your existing stack.",
+  "homepage": "https://makhataibar.github.io/emf-design/",
+  "repository": "https://github.com/makhataibar/emf-design",
+  "documentationUrl": "https://makhataibar.github.io/emf-design/en/claude/",
+  "privacyPolicyUrl": "https://github.com/makhataibar/emf-design/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/makhataibar/emf-design/blob/main/SUPPORT.md",
+  "termsOfServiceUrl": "https://github.com/makhataibar/emf-design/blob/main/TERMS.md",
+  "keywords": ["design-tokens", "ui-design", "forms", "tables", "accessibility"],
   "author": {
     "name": "Aibar Makhat"
   }

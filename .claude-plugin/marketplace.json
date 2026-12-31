@@ -6,7 +6,7 @@
     {
       "name": "emf-design",
       "source": "./claude",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "Design and review tables, forms and dialogs using six EMF skills and bundled design tokens."
     }
   ]

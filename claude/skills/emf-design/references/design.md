@@ -1,6 +1,6 @@
 # EMF interface patterns
 
-Use [the token sheet](variables.css) for exact values. Map semantic names to existing theme roles. Keep unspecified dimensions open until the product or a supplied mockup establishes them.
+Use [the token sheet](variables.md) for exact values. Map semantic names to existing theme roles. Keep unspecified dimensions open until the product or a supplied mockup establishes them.
 
 ## Example — project directory
 

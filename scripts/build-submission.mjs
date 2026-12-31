@@ -52,18 +52,17 @@ assert.equal(ui.websiteURL, site);
 for (const [key,page] of [['supportURL','SUPPORT'],['privacyPolicyURL','PRIVACY'],['termsOfServiceURL','TERMS']]) {
   assert.equal(ui[key], site+'/blob/main/'+page+'.md');
 }
+// Share the plugin ID without copying Claude Directory fields into the ChatGPT schema.
+const {name} = JSON.parse(readFileSync(join(root,'.claude-plugin/plugin.json')));
+assert.equal(name,'emf-design');
 const manifest = {
   $schema:'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
-  ...JSON.parse(readFileSync(join(root,'.claude-plugin/plugin.json')))
+  name,
+  version:JSON.parse(readFileSync(join(source,'version.json'))).version,
+  description:ui.longDescription,
+  extensions:{'com.openai':listing}
 };
-delete manifest.author;
-assert.equal(manifest.name,'emf-design');
-{
-  manifest.version = JSON.parse(readFileSync(join(source,'version.json'))).version;
-  assert.match(manifest.version, /^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$/);
-  manifest.description = ui.longDescription;
-}
-manifest.extensions = {'com.openai':listing};
+assert.match(manifest.version, /^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$/);
 assert.ok(!('apps' in manifest) && !('apps' in listing));
 const entries = {'plugin.json':Buffer.from(JSON.stringify(manifest,null,2)+'\n'),
   'README.md':readFileSync(join(root,'README.md'))};
