@@ -53,6 +53,18 @@ test('both releases contain the same six public skills and design guidance', () 
   assert.deepEqual(read(chat,'mcp.json'),readFileSync('distribution/mcp/mcp.json'));
   assert.equal(Object.keys(JSON.parse(read(chat,'mcp.json')).mcpServers).length,1);
 });
+test('the Claude listing preserves the EMF name and points reviewers to the public policies', () => {
+  const plugin = JSON.parse(read(claude,'.claude-plugin/plugin.json'));
+  const submission = JSON.parse(read(chat,'plugin.json'));
+  const listing = submission.extensions['com.openai'].interface;
+  assert.equal(plugin.displayName,listing.displayName);
+  assert.equal(plugin.privacyPolicyUrl,listing.privacyPolicyURL);
+  assert.equal(plugin.supportUrl,listing.supportURL);
+  assert.equal(plugin.termsOfServiceUrl,listing.termsOfServiceURL);
+  assert.equal(plugin.repository,listing.websiteURL);
+  assert.deepEqual(Object.keys(submission).sort(),['$schema','description','extensions','name','version']);
+});
+
 test('reviewer video matches the approved recording', () => {
   assert.equal(createHash('sha256').update(readFileSync('emf-design-1.1.mp4')).digest('hex'),
     'f6c7bad11ccaf5731024390b17fa3ed8feee7a0baccc8e3333986086308d0c65');
