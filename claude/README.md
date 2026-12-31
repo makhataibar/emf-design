@@ -2,6 +2,14 @@
 
 A free UI design plugin by [Aibar Makhat](https://github.com/makhataibar). Designers, analysts and developers can use the same EMF design tokens and patterns from the first requirements draft through visual review.
 
+## Get EMF Design
+
+Both editions include the same six skills.
+
+- [Open in Claude](https://claude.ai/plugins/id/671776d1-7d80-4163-9ddb-e6b15aca5fbf%40anthropic-plugin-directory?via=directory) to use the bundled design references.
+- [Open in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b250fbaa5cc819193ed12e9e3356428) and choose **Connect** to use the skills and three read-only tools. [Watch the demo](https://makhataibar.github.io/emf-design/en/chatgpt/#demo).
+- [Install in Claude Code](https://github.com/makhataibar/emf-design/blob/main/INSTALL.md) from the terminal to pin a specific GitHub release.
+
 ## Free browser tools
 
 [Explore 31 design tokens](https://makhataibar.github.io/emf-design/en/tokens/) or [try 12 prompts and templates](https://makhataibar.github.io/emf-design/en/prompts/) in English, Russian or Kazakh. No sign-in or plugin is required. Template fields stay on the page. Copy a prompt into your own chat when you are ready.
@@ -10,9 +18,7 @@ A free UI design plugin by [Aibar Makhat](https://github.com/makhataibar). Desig
 
 [Try the interactive checklists](https://makhataibar.github.io/emf-design/en/checklists/) for filters, form validation, responsive tables and confirmation dialogs. Practice with sample projects or record observations from your own app. Name a run and choose **Save on this device** to resume in this browser. Use **Saved runs** to open or delete it. Preview a report before you copy or download it.
 
-[Install in Claude Code](https://github.com/makhataibar/emf-design/blob/main/INSTALL.md) · [Watch the ChatGPT preview](https://makhataibar.github.io/emf-design/en/chatgpt/#demo)
-
-**Try a sample task**
+## Try a sample task
 
 > In Studio Alpha, Orchard is a draft and Meadow is complete. Write acceptance tests for a Status filter, including what happens when I clear the selection.
 
@@ -27,7 +33,7 @@ The plugin includes a fictional project directory and a CSS token sheet. The six
 | tokens | Look up exact CSS variables and values |
 | screenshot | Compare a screen with a mockup or written patterns |
 
-## ChatGPT 1.1 preview
+## ChatGPT tools
 
 The public MCP service at `https://emf-design-mcp.makhataibar.workers.dev/mcp` provides three read-only tools without an EMF login.
 
@@ -40,9 +46,5 @@ Try asking “Does a 12px table radius match the EMF table token?” Send only i
 ## Contributors
 
 - [@Nauryzbay01](https://github.com/Nauryzbay01)
-
-## Availability
-
-This repository contains the public Claude bundle. The same six skills are packaged separately for ChatGPT. This page does not indicate marketplace approval. If you already have EMF Design in ChatGPT, open Plugins, select EMF Design and choose **Try in chat**.
 
 [Support](SUPPORT.md) · [Privacy policy](PRIVACY.md) · [Terms of use](TERMS.md)

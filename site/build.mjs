@@ -16,6 +16,10 @@ import { cues } from "./captions.mjs";
 const out = "dist/emf-design/";
 const base = "/emf-design/";
 const repo = "https://github.com/makhataibar/emf-design";
+const listings = {
+  claude: "https://claude.ai/plugins/id/671776d1-7d80-4163-9ddb-e6b15aca5fbf%40anthropic-plugin-directory?via=directory",
+  chatgpt: "https://chatgpt.com/plugins/plugin_asdk_app_6b250fbaa5cc819193ed12e9e3356428",
+};
 const languages = { en: "English", ru: "Русский", kk: "Қазақша" };
 const entries = Object.entries(languages);
 // Use only the reviewed, single-command shell blocks from the GitHub guide.
@@ -215,12 +219,12 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
       t.platform,
       `<h1>${t.platform}</h1>
  <div class="choices">${[
-   ["claude", "Claude Code", t.install],
-   ["chatgpt", "ChatGPT", t.preview],
+   ["claude", t.openClaude, t.claudeSummary, t.installLink],
+   ["chatgpt", t.openChatGPT, t.chatSummary, t.demo],
  ]
    .map(
-     ([k, name, summary]) =>
-       `<a class="card" href="${url}${k}/"><b>${name} →</b>${summary}</a>`,
+     ([k, label, summary, guide]) =>
+       `<div class="card platform"><a href="${listings[k]}"><b>${label} ↗</b></a><p>${summary}</p><a href="${url}${k}/">${guide} →</a></div>`,
    )
    .join("")}</div>`,
     ) + examples,
@@ -246,6 +250,7 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
     <h1>${t.claude}</h1>
     <p>${t.install}</p>
     ${help(t.setup, `<p>${t.setupHelp}</p><a href="https://code.claude.com/docs/en/quickstart">${t.quickstart} ↗</a>`)}
+    <p><a href="${listings.claude}">${t.openClaude} ↗</a></p>
     <h2><span>1</span>${t.quick}</h2>
     <a class="source" href="${repo}/tree/${tag}/claude">makhataibar/emf-design · v${version} ↗</a>
     <p>${t.reviewSource}</p>
@@ -267,13 +272,14 @@ ${route ? `<main class="wrap guide">${sidebar()}<article data-base="${url}" data
   page(
     "chatgpt/",
     t.chatgpt,
-    t.preview,
+    t.chatSummary,
     section(
       "chatgpt/",
       t.chatgpt,
-      `<h1>${t.chatgpt}</h1><p>${t.preview}</p>
+      `<h1>${t.chatgpt}</h1><p>${t.chatSummary}</p>
+ <div class="platform-links"><a href="${listings.chatgpt}">${t.openChatGPT} ↗</a></div>
  <video id="demo" controls playsinline preload="metadata" aria-label="${t.demo}" src="${base}emf-design-1.1.mp4">${entries.map(([l, n]) => `<track kind="captions" label="${n}" src="${base}${l}.vtt" srclang="${l}"${l === lang ? " default" : ""}>`).join("")}</video>
- <p>${t.existing}</p>${box(t.prompt, tokenPrompt)}${box(t.expected, tokenAnswer, true)}`,
+ <p>${t.tryChat}</p>${box(t.prompt, tokenPrompt)}${box(t.expected, tokenAnswer, true)}`,
     ) + examples,
   );
   const tokenGuide = section(
